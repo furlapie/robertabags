@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if title %}{{ title }} · {% endif %}{{ site.name }}</title>
   <meta name="description" content="{{ site.tagline }}">
-  <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
-  <link rel="apple-touch-icon" href="/img/logo.svg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -20,23 +21,16 @@
   </div>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- MASSIVE FLOATING LOGO -->
-  <a href="/" class="mega-logo" aria-label="{{ site.name }}">
-    <div class="mega-logo-anim">
-      <div class="mega-logo-parallax">
-        <img src="/img/logo.svg" alt="{{ site.name }}">
-      </div>
-    </div>
-  </a>
-
   <div class="custom-cursor" id="custom-cursor">
     <img src="/img/arrow.svg" alt="" aria-hidden="true">
   </div>
 
   <header class="header">
+    <a href="/" class="brand" aria-label="{{ site.name }}, torna alla home"><img src="/img/logo-robi.svg" width="2230" height="1720" alt=""></a>
     <div class="pill-group">
-      <button class="pill bag-btn" id="bag-btn" aria-label="Apri la borsa">
-        <span class="plus">+</span>
+      <nav class="pill nav-pill" aria-label="Menu"><a href="/#crea">Crea la tua</a><a href="/#collezione">Collezione</a></nav>
+      <button class="pill bag-btn" id="bag-btn" aria-label="Apri il carrello">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.200z"/><path d="M8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg>
         <span id="cart-count">0</span>
       </button>
     </div>
@@ -45,21 +39,25 @@
   <main>{{ content }}</main>
 
   <footer class="footer">
-    <p class="footer-brand"><img class="footer-logo" src="/img/logo.svg" alt="{{ site.name }}"></p>
+    <p class="brand footer-brand"><img src="/img/logo-robi-r.svg" width="1250" height="1720" alt="Robi"></p>
+    <p>{{ site.tagline }}</p>
+    <p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
     <p class="footer-small">© {{ "now" | date: "%Y" }}</p>
   </footer>
 
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-overlay" data-close></div>
-    <aside class="drawer-panel" role="dialog" aria-label="Borsa">
-      <div class="drawer-head"><h2>La tua borsa</h2><button class="drawer-close" data-close aria-label="Chiudi">✕</button></div>
-      <div class="drawer-body" id="drawer-body"></div>
+    <aside class="drawer-panel" role="dialog" aria-label="Carrello">
+      <div class="drawer-head"><h2>Il tuo carrello</h2><button class="drawer-close" data-close aria-label="Chiudi">✕</button></div>
+      <div class="drawer-body" id="drawer-body" data-lenis-prevent></div>
+      <div class="drawer-more" id="drawer-more" hidden></div>
       <div class="drawer-foot">
         <div class="drawer-total"><span>Subtotale</span><strong id="drawer-total">€ 0</strong></div>
-        <p class="drawer-note">{{ site.shipping }}, calcolata al pagamento.</p>
-        <button class="btn" id="checkout-btn">Vai al pagamento</button>
+        <p class="drawer-note">{{ site.shipping }}. Ti rispondiamo noi per confermare disponibilità e pagamento.</p>
+        <button class="btn" id="checkout-btn">Ordina via email</button>
       </div>
     </aside>
   </div>
+  <script>window.SHOP_EMAIL = {{ site.email | json }}; window.PRODUCTS = {{ products | json }};</script>
 </body>
 </html>

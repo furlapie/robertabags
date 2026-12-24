@@ -1,86 +1,633 @@
 [
   {
-    "slug": "sera",
-    "name": "Sera",
-    "type": "Borsa a mezzaluna",
-    "price": 62,
-    "description": "La borsa per le serate in cui vuoi qualcosa che nessun altro ha. Una forma morbida a mezzaluna, cucita a mano in tessuti scelti uno a uno: velluti profondi, broccati ricchi, sete lucenti. Pochi pezzi per ogni tessuto.",
+    "slug": "pochette",
+    "name": "Pochette a tracolla",
+    "short": "Pochette",
+    "type": "Per tutti i giorni",
+    "price": 49,
+    "description": "La borsa da mettere a tracolla e portare ovunque, tutti i giorni. Piccola fuori, comoda dentro: ogni pezzo unisce un tessuto esterno e una fodera scelti uno per uno.",
     "highlights": [
       "Cucita a mano, un pezzo alla volta",
-      "Tessuti pregiati: velluto, broccato, seta, raso",
-      "Tracolla sottile per portarla leggera",
-      "Pochi pezzi per tessuto, mai una produzione di serie"
+      "Fodera diversa in ogni borsa",
+      "Tasca interna cucita",
+      "Bottone magnetico"
     ],
     "details": {
-      "dimensioni": null,
-      "chiusura": null,
-      "tracolla": "Sottile, lunghezza da confermare",
-      "fodera": null,
-      "cura": null,
-      "origine": "Fatto a mano a Milano"
+      "chiusura": "Bottone magnetico",
+      "interno": "Foderato, con tasca",
+      "tracolla": "In tessuto, tono su tono o a contrasto",
+      "origine": "Fatta a mano a Milano"
     },
     "variants": [
-      { "id": "sera-kokeshi-blu", "name": "Kokeshi blu notte", "fabric": "Cotone stampato", "swatch": "#1f2a55", "price": null, "stock": 1,
-        "images": ["/img/products/sera/kokeshi-blu-1.webp"] },
-      { "id": "sera-kokeshi-rosso", "name": "Kokeshi rosso", "fabric": "Cotone stampato", "swatch": "#b3202f", "price": null, "stock": 1,
-        "images": ["/img/products/sera/kokeshi-rosso-1.webp"] },
-      { "id": "sera-broccato-verde", "name": "Broccato verde salvia", "fabric": "Broccato", "swatch": "#9db98c", "price": null, "stock": 2,
-        "images": ["/img/products/sera/broccato-verde-1.webp"] },
-      { "id": "sera-velluto-rosa", "name": "Velluto rosa antico", "fabric": "Velluto", "swatch": "#b57a82", "price": null, "stock": 2,
-        "images": ["/img/products/sera/velluto-rosa-1.webp"] },
-      { "id": "sera-raso-peonie", "name": "Raso peonie", "fabric": "Raso ricamato", "swatch": "#e3c4b2", "price": null, "stock": 1,
-        "images": ["/img/products/sera/raso-peonie-1.webp"] },
-      { "id": "sera-broccato-antracite", "name": "Broccato antracite e argento", "fabric": "Broccato", "swatch": "#5a5659", "price": null, "stock": 1,
-        "images": ["/img/products/sera/broccato-antracite-1.webp"] },
-      { "id": "sera-damasco-argento", "name": "Damasco argento", "fabric": "Damasco", "swatch": "#c9c1b4", "price": null, "stock": 1,
-        "images": ["/img/products/sera/damasco-argento-1.webp"] },
-      { "id": "sera-velluto-petrolio", "name": "Velluto petrolio", "fabric": "Velluto", "swatch": "#1c6176", "price": null, "stock": 1,
-        "images": ["/img/products/sera/velluto-petrolio-1.webp"] },
-      { "id": "sera-seta-rame", "name": "Seta rame", "fabric": "Seta", "swatch": "#8a5a50", "price": null, "stock": 1,
-        "images": ["/img/products/sera/seta-rame-1.webp"] },
-      { "id": "sera-velluto-notte", "name": "Velluto blu notte", "fabric": "Velluto", "swatch": "#1b1d2e", "price": null, "stock": 2,
-        "images": ["/img/products/sera/velluto-notte-1.webp"] },
-      { "id": "sera-velluto-ardesia", "name": "Velluto blu ardesia", "fabric": "Velluto", "swatch": "#2b4a5e", "price": null, "stock": 1,
-        "images": ["/img/products/sera/velluto-ardesia-1.webp"] },
-      { "id": "sera-velluto-verde-acqua", "name": "Velluto verde acqua", "fabric": "Velluto", "swatch": "#1b6f6b", "price": null, "stock": 1,
-        "images": ["/img/products/sera/velluto-verde-acqua-1.webp"] },
-      { "id": "sera-jacquard-rosso", "name": "Jacquard rosso e perla", "fabric": "Jacquard", "swatch": "#b8324b", "price": null, "stock": 1,
-        "images": ["/img/products/sera/jacquard-rosso-1.webp"] }
+      {
+        "id": "pochette-515",
+        "name": "Lana a pois blu",
+        "fabric": "Lana",
+        "fabricId": "pois-blu",
+        "lining": "nero",
+        "liningName": "Raso nero",
+        "strap": "nero",
+        "swatch": "#2c3b4e",
+        "thumb": "/img/shop/fabric/515.webp",
+        "card": "/img/shop/pouch/515-s.webp",
+        "inside": "/img/shop/lining/nero.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/515.webp",
+          "/img/shop/lining/nero.webp",
+          "/img/shop/pouch/515-tessuto.webp"
+        ],
+        "group": "fantasia"
+      },
+      {
+        "id": "pochette-517",
+        "name": "Foglie rosso e azzurro",
+        "fabric": "Jacquard",
+        "fabricId": "foglie-rosse",
+        "lining": "viola",
+        "liningName": "Raso viola",
+        "strap": "rosso",
+        "swatch": "#9f96b5",
+        "thumb": "/img/shop/fabric/517.webp",
+        "card": "/img/shop/pouch/517-s.webp",
+        "inside": "/img/shop/lining/viola.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/517.webp",
+          "/img/shop/lining/viola.webp",
+          "/img/shop/pouch/517-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-518",
+        "name": "Kokeshi blu",
+        "fabric": "Cotone stampato",
+        "fabricId": "kokeshi-blu",
+        "lining": "blu",
+        "liningName": "Blu",
+        "strap": "blu",
+        "swatch": "#374d73",
+        "thumb": "/img/shop/fabric/518.webp",
+        "card": "/img/shop/pouch/518-s.webp",
+        "inside": "/img/shop/lining/blu.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/518.webp",
+          "/img/shop/lining/blu.webp",
+          "/img/shop/pouch/518-tessuto.webp"
+        ],
+        "group": "fantasia"
+      },
+      {
+        "id": "pochette-519",
+        "name": "Velluto melanzana",
+        "fabric": "Velluto",
+        "fabricId": "velluto-melanzana",
+        "lining": "argento",
+        "liningName": "Argento chiaro",
+        "strap": "prugna",
+        "swatch": "#160f13",
+        "thumb": "/img/shop/fabric/519.webp",
+        "card": "/img/shop/pouch/519-s.webp",
+        "inside": "/img/shop/lining/argento.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/519.webp",
+          "/img/shop/pouch/519-aperta.webp",
+          "/img/shop/lining/argento.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-520",
+        "name": "Fiori di ciliegio",
+        "fabric": "Cotone stampato",
+        "fabricId": "ciliegio-menta",
+        "lining": "menta",
+        "liningName": "Raso menta",
+        "strap": "avorio",
+        "swatch": "#ccece5",
+        "thumb": "/img/shop/fabric/520.webp",
+        "card": "/img/shop/pouch/520-s.webp",
+        "inside": "/img/shop/lining/menta.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/520.webp",
+          "/img/shop/lining/menta.webp",
+          "/img/shop/pouch/520-tessuto.webp"
+        ],
+        "group": "fantasia"
+      },
+      {
+        "id": "pochette-521",
+        "name": "Velluto rosa antico",
+        "fabric": "Velluto",
+        "fabricId": "velluto-rosa",
+        "lining": "fiori-blu",
+        "liningName": "Fiori su blu",
+        "strap": "prugna",
+        "swatch": "#a67e7e",
+        "thumb": "/img/shop/fabric/521.webp",
+        "card": "/img/shop/pouch/521-s.webp",
+        "inside": "/img/shop/lining/fiori-blu.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/521.webp",
+          "/img/shop/lining/fiori-blu.webp",
+          "/img/shop/pouch/521-tessuto.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-522",
+        "name": "Ricamo su tortora",
+        "fabric": "Raso ricamato",
+        "fabricId": "ricamo-tortora",
+        "lining": "fucsia",
+        "liningName": "Raso fucsia",
+        "strap": "rosso",
+        "swatch": "#bcb9b8",
+        "thumb": "/img/shop/fabric/522.webp",
+        "card": "/img/shop/pouch/522-s.webp",
+        "inside": "/img/shop/lining/fucsia.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/522.webp",
+          "/img/shop/lining/fucsia.webp",
+          "/img/shop/pouch/522-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-523",
+        "name": "Giardino giapponese",
+        "fabric": "Cotone stampato",
+        "fabricId": "giardino-rosso",
+        "lining": "crema",
+        "liningName": "Crema",
+        "strap": "rosso",
+        "swatch": "#cb8776",
+        "thumb": "/img/shop/fabric/523.webp",
+        "card": "/img/shop/pouch/523-s.webp",
+        "inside": "/img/shop/lining/crema.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/523.webp",
+          "/img/shop/lining/crema.webp",
+          "/img/shop/pouch/523-tessuto.webp"
+        ],
+        "group": "fantasia"
+      },
+      {
+        "id": "pochette-524",
+        "name": "Kokeshi rosso",
+        "fabric": "Cotone stampato",
+        "fabricId": "kokeshi-rosso",
+        "lining": "crema",
+        "liningName": "Crema",
+        "strap": "rosso",
+        "swatch": "#a04c4e",
+        "thumb": "/img/shop/fabric/524.webp",
+        "card": "/img/shop/pouch/524-s.webp",
+        "inside": "/img/shop/lining/crema.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/524.webp",
+          "/img/shop/lining/crema.webp",
+          "/img/shop/pouch/524-tessuto.webp"
+        ],
+        "group": "fantasia"
+      },
+      {
+        "id": "pochette-525",
+        "name": "Fiori argento",
+        "fabric": "Broccato",
+        "fabricId": "fiori-argento",
+        "lining": "nero",
+        "liningName": "Raso nero",
+        "strap": "nero",
+        "swatch": "#788593",
+        "thumb": "/img/shop/fabric/525.webp",
+        "card": "/img/shop/pouch/525-s.webp",
+        "inside": "/img/shop/lining/nero.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/525.webp",
+          "/img/shop/lining/nero.webp",
+          "/img/shop/pouch/525-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-526",
+        "name": "Broccato verde",
+        "fabric": "Broccato",
+        "fabricId": "broccato-verde",
+        "lining": "crema",
+        "liningName": "Crema",
+        "strap": "ottanio",
+        "swatch": "#81aeae",
+        "thumb": "/img/shop/fabric/526.webp",
+        "card": "/img/shop/pouch/526-s.webp",
+        "inside": "/img/shop/lining/crema.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/526.webp",
+          "/img/shop/lining/crema.webp",
+          "/img/shop/pouch/526-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-527",
+        "name": "Velluto blu notte",
+        "fabric": "Velluto",
+        "fabricId": "velluto-notte",
+        "lining": "blu-notte",
+        "liningName": "Raso blu notte",
+        "strap": "nero",
+        "swatch": "#111122",
+        "thumb": "/img/shop/fabric/527.webp",
+        "card": "/img/shop/pouch/527-s.webp",
+        "inside": "/img/shop/lining/blu-notte.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/527.webp",
+          "/img/shop/lining/blu-notte.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-528",
+        "name": "Velluto nero",
+        "fabric": "Velluto",
+        "fabricId": "velluto-nero",
+        "lining": "damasco",
+        "liningName": "Damascato grigio",
+        "strap": "nero",
+        "swatch": "#1e1d28",
+        "thumb": "/img/shop/fabric/528.webp",
+        "card": "/img/shop/pouch/528-s.webp",
+        "inside": "/img/shop/lining/damasco.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/528.webp",
+          "/img/shop/lining/damasco.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-529",
+        "name": "Velluto nero",
+        "fabric": "Velluto",
+        "fabricId": "velluto-nero",
+        "lining": "geometrico",
+        "liningName": "Geometrico argento",
+        "strap": "nero",
+        "swatch": "#1b1d28",
+        "thumb": "/img/shop/fabric/529.webp",
+        "card": "/img/shop/pouch/529-s.webp",
+        "inside": "/img/shop/lining/geometrico.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/529.webp",
+          "/img/shop/lining/geometrico.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-530",
+        "name": "Velluto rosa antico",
+        "fabric": "Velluto",
+        "fabricId": "velluto-rosa",
+        "lining": "fiori-autunno",
+        "liningName": "Fiori d’autunno",
+        "strap": "prugna",
+        "swatch": "#95787e",
+        "thumb": "/img/shop/fabric/530.webp",
+        "card": "/img/shop/pouch/530-s.webp",
+        "inside": "/img/shop/lining/fiori-autunno.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/530.webp",
+          "/img/shop/lining/fiori-autunno.webp",
+          "/img/shop/pouch/530-tessuto.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-531",
+        "name": "Velluto ottanio",
+        "fabric": "Velluto",
+        "fabricId": "velluto-ottanio",
+        "lining": "ottanio",
+        "liningName": "Raso ottanio",
+        "strap": "nero",
+        "swatch": "#244b6e",
+        "thumb": "/img/shop/fabric/531.webp",
+        "card": "/img/shop/pouch/531-s.webp",
+        "inside": "/img/shop/lining/ottanio.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/531.webp",
+          "/img/shop/lining/ottanio.webp",
+          "/img/shop/pouch/531-tessuto.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-532",
+        "name": "Velluto blu zaffiro",
+        "fabric": "Velluto",
+        "fabricId": "velluto-zaffiro",
+        "lining": "oliva",
+        "liningName": "Verde oliva",
+        "strap": "blu",
+        "swatch": "#1e3465",
+        "thumb": "/img/shop/fabric/532.webp",
+        "card": "/img/shop/pouch/532-s.webp",
+        "inside": "/img/shop/lining/oliva.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/532.webp",
+          "/img/shop/lining/oliva.webp",
+          "/img/shop/pouch/532-tessuto.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-533",
+        "name": "Seta prugna",
+        "fabric": "Seta",
+        "fabricId": "seta-prugna",
+        "lining": null,
+        "liningName": null,
+        "strap": "prugna",
+        "swatch": "#353147",
+        "thumb": "/img/shop/fabric/533.webp",
+        "card": "/img/shop/pouch/533-s.webp",
+        "inside": null,
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/533.webp",
+          "/img/shop/pouch/533-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-534",
+        "name": "Velluto bordeaux",
+        "fabric": "Velluto",
+        "fabricId": "velluto-bordeaux",
+        "lining": "nero",
+        "liningName": "Raso nero",
+        "strap": "nero",
+        "swatch": "#46141a",
+        "thumb": "/img/shop/fabric/534.webp",
+        "card": "/img/shop/pouch/534-s.webp",
+        "inside": "/img/shop/lining/nero.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/534.webp",
+          "/img/shop/lining/nero.webp",
+          "/img/shop/pouch/534-tessuto.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-535",
+        "name": "Damasco argento",
+        "fabric": "Damasco",
+        "fabricId": "damasco-argento",
+        "lining": "perla",
+        "liningName": "Raso perla",
+        "strap": "nero",
+        "swatch": "#8f9ba0",
+        "thumb": "/img/shop/fabric/535.webp",
+        "card": "/img/shop/pouch/535-s.webp",
+        "inside": "/img/shop/lining/perla.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/535.webp",
+          "/img/shop/lining/perla.webp",
+          "/img/shop/pouch/535-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-536",
+        "name": "Seta rame",
+        "fabric": "Seta",
+        "fabricId": "seta-rame",
+        "lining": "righe-rame",
+        "liningName": "Righe rame e azzurro",
+        "strap": "rame",
+        "swatch": "#976f62",
+        "thumb": "/img/shop/fabric/536.webp",
+        "card": "/img/shop/pouch/536-s.webp",
+        "inside": "/img/shop/lining/righe-rame.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/536.webp",
+          "/img/shop/pouch/536-aperta.webp",
+          "/img/shop/lining/righe-rame.webp",
+          "/img/shop/pouch/536-tessuto.webp"
+        ],
+        "group": "broccati"
+      },
+      {
+        "id": "pochette-537",
+        "name": "Velluto nero",
+        "fabric": "Velluto",
+        "fabricId": "velluto-nero",
+        "lining": "riflessi",
+        "liningName": "Riflessi argento",
+        "strap": "nero",
+        "swatch": "#191d27",
+        "thumb": "/img/shop/fabric/537.webp",
+        "card": "/img/shop/pouch/537-s.webp",
+        "inside": "/img/shop/lining/riflessi.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/537.webp",
+          "/img/shop/lining/riflessi.webp"
+        ],
+        "group": "velluti"
+      },
+      {
+        "id": "pochette-538",
+        "name": "Velluto blu avio",
+        "fabric": "Velluto",
+        "fabricId": "velluto-avio",
+        "lining": "fiori-blu",
+        "liningName": "Fiori su blu",
+        "strap": "nero",
+        "swatch": "#203a59",
+        "thumb": "/img/shop/fabric/538.webp",
+        "card": "/img/shop/pouch/538-s.webp",
+        "inside": "/img/shop/lining/fiori-blu.webp",
+        "stock": 1,
+        "price": null,
+        "images": [
+          "/img/shop/pouch/538.webp",
+          "/img/shop/lining/fiori-blu.webp",
+          "/img/shop/pouch/538-tessuto.webp"
+        ],
+        "group": "velluti"
+      }
     ]
   },
   {
-    "slug": "mare",
-    "name": "Mare",
-    "type": "Borsa da mare",
-    "price": 38,
-    "description": "Leggera, capiente e con i manici blu che la rendono inconfondibile. La borsa per la spiaggia, per il pranzo fuori o per le piccole cose di ogni giorno: stampe marine, righe e coralli, un tessuto diverso per ogni giornata.",
+    "slug": "shopper-marina",
+    "name": "Shopper Marina",
+    "short": "Shopper Marina",
+    "type": "Fantasie di mare",
+    "price": 29,
+    "description": "Leggera e capiente, con doppio manico. Coralli, conchiglie e righe: la borsa per la spiaggia, il mercato e i pranzi all’aperto.",
     "highlights": [
-      "Leggerissima, ideale per il mare",
-      "Manici blu in contrasto",
-      "Stampe marine, righe e coralli",
-      "Cucita a mano, tessuti scelti uno a uno"
+      "Leggera e capiente",
+      "Doppio manico in tessuto",
+      "Stampe marine e righe",
+      "Cucita a mano, un pezzo alla volta"
     ],
     "details": {
-      "dimensioni": null,
       "chiusura": "Aperta",
-      "manici": "Doppio manico blu",
-      "fodera": null,
-      "cura": null,
-      "origine": "Fatto a mano a Milano"
+      "interno": "Stesso tessuto dell’esterno",
+      "manici": "Doppio manico",
+      "origine": "Fatta a mano a Milano"
     },
     "variants": [
-      { "id": "mare-stella-marina", "name": "Stella marina e corallo", "fabric": "Cotone stampato", "swatch": "#8fc7d8", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/star/_star.webp"] },
-      { "id": "mare-cactus", "name": "Vasi di cactus", "fabric": "Cotone stampato", "swatch": "#e8e6ee", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/vase/_vase.webp"] },
-      { "id": "mare-corallo-dorato", "name": "Corallo dorato su azzurro", "fabric": "Cotone stampato", "swatch": "#4f8fd0", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/gold/_gold.webp"] },
-      { "id": "mare-righe-tortora", "name": "Righe tortora", "fabric": "Tela a righe", "swatch": "#b9a794", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/beige/_beige.webp"] },
-      { "id": "mare-righe-azzurre", "name": "Righe azzurre", "fabric": "Tela a righe", "swatch": "#a9c3dc", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/bluestripe/_bluestripe.webp"] },
-      { "id": "mare-conchiglie", "name": "Conchiglie su panna", "fabric": "Cotone stampato", "swatch": "#eadfc4", "price": null, "stock": 0,
-        "images": ["/img/products/bags_mare/conch/_conch.webp"] }
+      {
+        "id": "shopper-stella-marina",
+        "name": "Stella marina e coralli",
+        "fabric": "Cotone stampato",
+        "fabricId": "stella-marina",
+        "lining": null,
+        "strap": "blu",
+        "swatch": "#8fc7d8",
+        "thumb": "/img/shop/fabric/star.webp",
+        "card": "/img/shop/mare/star-blu-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/star-blu.webp"
+        ],
+        "group": "marini"
+      },
+      {
+        "id": "shopper-corallo-dorato",
+        "name": "Corallo dorato",
+        "fabric": "Cotone stampato",
+        "fabricId": "corallo-dorato",
+        "lining": null,
+        "strap": "blu",
+        "swatch": "#4f8fd0",
+        "thumb": "/img/shop/fabric/gold.webp",
+        "card": "/img/shop/mare/gold-blu-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/gold-blu.webp"
+        ],
+        "group": "marini"
+      },
+      {
+        "id": "shopper-conchiglie",
+        "name": "Conchiglie su panna",
+        "fabric": "Cotone stampato",
+        "fabricId": "conchiglie",
+        "lining": null,
+        "strap": "blu",
+        "swatch": "#eadfc4",
+        "thumb": "/img/shop/fabric/conch.webp",
+        "card": "/img/shop/mare/conch-blu-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/conch-blu.webp"
+        ],
+        "group": "marini"
+      },
+      {
+        "id": "shopper-cactus",
+        "name": "Vasi di cactus",
+        "fabric": "Cotone stampato",
+        "fabricId": "cactus",
+        "lining": null,
+        "strap": "blu",
+        "swatch": "#e3b7c6",
+        "thumb": "/img/shop/fabric/vase.webp",
+        "card": "/img/shop/mare/vase-blu-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/vase-blu.webp"
+        ],
+        "group": "marini"
+      },
+      {
+        "id": "shopper-righe-azzurre",
+        "name": "Righe azzurre",
+        "fabric": "Tela a righe",
+        "fabricId": "righe-azzurre",
+        "lining": null,
+        "strap": "blu",
+        "swatch": "#a9c3dc",
+        "thumb": "/img/shop/fabric/bluestripe.webp",
+        "card": "/img/shop/mare/bluestripe-blu-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/bluestripe-blu.webp"
+        ],
+        "group": "marini"
+      },
+      {
+        "id": "shopper-righe-tortora",
+        "name": "Righe tortora",
+        "fabric": "Tela a righe",
+        "fabricId": "righe-tortora",
+        "lining": null,
+        "strap": "nat",
+        "swatch": "#b9a794",
+        "thumb": "/img/shop/fabric/beige.webp",
+        "card": "/img/shop/mare/beige-nat-s.webp",
+        "inside": null,
+        "stock": 0,
+        "price": null,
+        "images": [
+          "/img/shop/mare/beige-nat.webp"
+        ],
+        "group": "marini"
+      }
     ]
   }
 ]

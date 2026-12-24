@@ -1,30 +1,34 @@
 ---
 layout: base.liquid
 ---
-<section class="hero reveal">
-  <h1>Ogni borsa,<br>un tessuto <em>diverso</em>.</h1>
-  <p class="lead">Borse cucite a mano a Milano, con stoffe che trovi solo qui.</p>
+<section class="hero">
+  <h1>Ogni borsa, un tessuto <em>diverso</em>.</h1>
+  <p class="lead">Scegli le stoffe, al resto pensa Roberta: borse cucite a mano a Milano.</p>
 </section>
 
-<section id="collezione" class="section collezione">
-  <div class="grid">
-    {% for model in products %}
-      {% assign first = model.variants[0] %}
-      {% assign inStock = model.variants | where_exp: "v", "v.stock > 0" | size %}
-      <a class="card reveal" href="/borse/{{ model.slug }}/">
-        <div class="card-img">
-          <img src="{{ first.images[0] }}" alt="{{ model.name }}" loading="lazy" onerror="this.style.display='none'">
-          {% if inStock == 0 %}<span class="tag">Esaurita</span>{% endif %}
-        </div>
-        <div class="card-meta">
-          <h3>{{ model.name }}</h3>
-          <p class="card-price">€ {{ model.price }}</p>
-        </div>
-        <div class="swatches">
-          {% for v in model.variants %}<span class="dot" title="{{ v.name }}" data-img="{{ v.images[0] }}" data-color="{{ v.swatch }}" style="background:{{ v.swatch }}"></span>{% endfor %}
-        </div>
-      </a>
-    {% endfor %}
+<section id="crea" class="section crea">
+  <div class="cfg" id="cfg">
+    <div class="cfg-stage" id="cfg-stage">
+      <div class="cfg-view" id="cfg-view" role="group" aria-label="Vista della borsa">
+        <button data-view="out">Fuori</button><button data-view="in">Dentro</button><button data-view="pocket">Tasca</button>
+      </div>
+      <div class="cfg-bag" id="cfg-bag"></div>
+      <div class="cfg-label" id="cfg-label" aria-live="polite"></div>
+      <p class="cfg-note" id="cfg-note" hidden>*Questo è un esempio</p>
+      <button class="cfg-peek" id="cfg-peek" data-a="peek" hidden><img alt=""><span></span></button>
+    </div>
+    <div class="cfg-side">
+      <div class="cfg-top">
+        <h2>Crea la tua borsa</h2>
+        <div class="cfg-price" id="cfg-price"></div>
+      </div>
+      <div class="cfg-tabs" id="cfg-tabs"></div>
+      <div class="cfg-body" id="cfg-body" data-lenis-prevent></div>
+      <div class="cfg-foot" id="cfg-foot">
+        <button class="btn btn-ghost" id="cfg-prev" data-a="prev">Indietro</button>
+        <button class="btn" id="cfg-next" data-a="next">Avanti</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -37,26 +41,29 @@ layout: base.liquid
   </div></div>
 </div>
 
-<section id="crea" class="section crea">
-  <div class="cfg" id="cfg">
-    <div class="cfg-stage" id="cfg-stage">
-      <div class="cfg-bag" id="cfg-bag"><div class="cfg-float" id="cfg-float"></div></div>
-      <div class="cfg-label" id="cfg-label"></div>
-      <div class="cfg-ref" id="cfg-ref"></div>
-    </div>
-    <div class="cfg-side">
-      <div class="cfg-top">
-        <h2>Crea la tua borsa</h2>
-        <div class="cfg-price"><small>da</small><b id="cfg-pv">€ 0</b></div>
+<section id="collezione" class="section collezione">
+  <h2 class="section-title">La collezione</h2>
+  <p class="section-sub">Scegli da dove cominciare.</p>
+  <div class="cats" id="cats">
+    {% for model in products %}{% assign first = model.variants[0] %}{% if model.slug == "pochette" %}{% assign first = model.variants[8] %}{% endif %}
+    <button class="cat" data-cat="{{ model.slug }}" aria-pressed="false" aria-controls="grid">
+      <img src="{{ first.images[0] }}" alt="" loading="lazy">
+      <span class="cat-text"><strong>{{ model.name }}</strong><span>{% if first.stock > 0 %}{{ model.variants.size }} già pronte, altre su ordinazione{% else %}{{ model.variants.size }} fantasie, su ordinazione{% endif %} · € {{ model.price }}</span></span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="grid" id="grid" hidden aria-live="polite">
+    {% for model in products %}{% for v in model.variants %}
+    <a class="card" data-model="{{ model.slug }}" data-color="{{ v.swatch }}" href="/borse/{{ model.slug }}/?v={{ v.id }}">
+      <div class="card-img">
+        <img src="{{ v.card }}" alt="{{ model.name }}, {{ v.name }}" width="480" height="480" loading="lazy">
+        {% if v.inside %}<img class="card-inside" src="{{ v.inside }}" alt="" width="480" height="480" loading="lazy"><span class="tag">Fodera {{ v.liningName | downcase }}</span>{% endif %}
       </div>
-      <div class="cfg-tabs" id="cfg-tabs"></div>
-      <div class="cfg-body" id="cfg-body"></div>
-      <div class="cfg-foot" id="cfg-foot">
-        <button class="btn btn-ghost" id="cfg-prev" data-a="prev">Indietro</button>
-        <button class="btn" id="cfg-next" data-a="next">Avanti</button>
-      </div>
-    </div>
+      <div class="card-meta"><h3>{{ v.name }}</h3><p class="card-price">€ {{ v.price | default: model.price }}</p></div>
+      <p class="card-type">{{ model.short }} · {% if v.stock > 0 %}Pezzo unico{% else %}Su ordinazione{% endif %}</p>
+    </a>
+    {% endfor %}{% endfor %}
   </div>
 </section>
 
-<script>window.PRODUCTS = {{ products | json }}; window.CFG_EMAIL = "{{ site.email }}";</script>
+<script>window.CONFIG = {{ configurator | json }};</script>

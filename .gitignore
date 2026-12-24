@@ -3,3 +3,6 @@ _site
 .env
 .dev.vars
 .Backups/
+# Raw photos (750 MB): keep on this computer only
+src/img/Pictures Robi/
+*.psd

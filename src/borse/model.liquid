@@ -10,7 +10,7 @@ eleventyComputed:
 ---
 <section class="pdp">
   <div class="pdp-gallery">
-    <div class="pdp-main" id="pdp-main"><img id="pdp-main-img" alt="{{ model.name }}"></div>
+    <div class="pdp-main" id="pdp-main"><img id="pdp-main-img" src="{{ model.variants[0].images[0] }}" alt="{{ model.name }}"></div>
     <div class="pdp-thumbs" id="pdp-thumbs"></div>
   </div>
   <div class="pdp-info">
@@ -19,16 +19,16 @@ eleventyComputed:
     <p class="pdp-price" id="pdp-price">€ {{ model.price }}</p>
     <p class="lead">{{ model.description }}</p>
     <ul class="highlights">{% for h in model.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
-    <p class="fabric-line" id="pdp-fabric"></p>
-    <p class="label">Tessuto: <strong id="pdp-variant-name"></strong></p>
+    <p class="label">Tessuto: <strong id="pdp-variant-name"></strong> <span id="pdp-fabric"></span></p>
     <div class="pdp-swatches" id="pdp-swatches"></div>
     <p class="stock" id="pdp-stock"></p>
-    <button class="btn" id="pdp-add">Aggiungi alla borsa</button>
-    <p class="note">{{ site.shipping }} · Fatto a mano</p>
+    <button class="btn" id="pdp-add">Aggiungi al carrello</button>
+    <a class="btn btn-ghost" id="pdp-custom" href="/#crea">Personalizza questo tessuto</a>
+    <p class="note">{{ site.shipping }} · Disponibilità confermata via email</p>
     <dl class="details">
       {% for d in model.details %}{% if d[1] %}<dt>{{ d[0] | capitalize }}</dt><dd>{{ d[1] }}</dd>{% endif %}{% endfor %}
     </dl>
-    <a class="back" href="/#collezione">← Torna alla collezione</a>
+    <a class="back" href="/?c={{ model.slug }}#collezione">← Torna alla collezione</a>
   </div>
 </section>
 

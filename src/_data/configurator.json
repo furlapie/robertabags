@@ -1,0 +1,598 @@
+{
+  "pochette": {
+    "outer": [
+      {
+        "id": "pois-blu",
+        "name": "Lana a pois blu",
+        "family": "Lana",
+        "group": "fantasia",
+        "thumb": "/img/shop/fabric/515.webp",
+        "body": "/img/shop/body/515.webp",
+        "color": "#2c3b4e",
+        "lining": "nero",
+        "strap": "nero"
+      },
+      {
+        "id": "foglie-rosse",
+        "name": "Foglie rosso e azzurro",
+        "family": "Jacquard",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/517.webp",
+        "body": "/img/shop/body/517.webp",
+        "color": "#9f96b5",
+        "lining": "viola",
+        "strap": "rosso"
+      },
+      {
+        "id": "kokeshi-blu",
+        "name": "Kokeshi blu",
+        "family": "Cotone stampato",
+        "group": "fantasia",
+        "thumb": "/img/shop/fabric/518.webp",
+        "body": "/img/shop/body/518.webp",
+        "color": "#374d73",
+        "lining": "blu",
+        "strap": "blu"
+      },
+      {
+        "id": "velluto-melanzana",
+        "name": "Velluto melanzana",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/519.webp",
+        "body": "/img/shop/body/519.webp",
+        "color": "#160f13",
+        "lining": "argento",
+        "strap": "prugna"
+      },
+      {
+        "id": "ciliegio-menta",
+        "name": "Fiori di ciliegio",
+        "family": "Cotone stampato",
+        "group": "fantasia",
+        "thumb": "/img/shop/fabric/520.webp",
+        "body": "/img/shop/body/520.webp",
+        "color": "#ccece5",
+        "lining": "menta",
+        "strap": "avorio"
+      },
+      {
+        "id": "velluto-rosa",
+        "name": "Velluto rosa antico",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/521.webp",
+        "body": "/img/shop/body/521.webp",
+        "color": "#a67e7e",
+        "lining": "fiori-blu",
+        "strap": "prugna"
+      },
+      {
+        "id": "ricamo-tortora",
+        "name": "Ricamo su tortora",
+        "family": "Raso ricamato",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/522.webp",
+        "body": "/img/shop/body/522.webp",
+        "color": "#bcb9b8",
+        "lining": "fucsia",
+        "strap": "rosso"
+      },
+      {
+        "id": "giardino-rosso",
+        "name": "Giardino giapponese",
+        "family": "Cotone stampato",
+        "group": "fantasia",
+        "thumb": "/img/shop/fabric/523.webp",
+        "body": "/img/shop/body/523.webp",
+        "color": "#cb8776",
+        "lining": "crema",
+        "strap": "rosso"
+      },
+      {
+        "id": "kokeshi-rosso",
+        "name": "Kokeshi rosso",
+        "family": "Cotone stampato",
+        "group": "fantasia",
+        "thumb": "/img/shop/fabric/524.webp",
+        "body": "/img/shop/body/524.webp",
+        "color": "#a04c4e",
+        "lining": "crema",
+        "strap": "rosso"
+      },
+      {
+        "id": "fiori-argento",
+        "name": "Fiori argento",
+        "family": "Broccato",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/525.webp",
+        "body": "/img/shop/body/525.webp",
+        "color": "#788593",
+        "lining": "nero",
+        "strap": "nero"
+      },
+      {
+        "id": "broccato-verde",
+        "name": "Broccato verde",
+        "family": "Broccato",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/526.webp",
+        "body": "/img/shop/body/526.webp",
+        "color": "#81aeae",
+        "lining": "crema",
+        "strap": "ottanio"
+      },
+      {
+        "id": "velluto-notte",
+        "name": "Velluto blu notte",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/527.webp",
+        "body": "/img/shop/body/527.webp",
+        "color": "#111122",
+        "lining": "blu-notte",
+        "strap": "nero"
+      },
+      {
+        "id": "velluto-nero",
+        "name": "Velluto nero",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/528.webp",
+        "body": "/img/shop/body/528.webp",
+        "color": "#1e1d28",
+        "lining": "damasco",
+        "strap": "nero"
+      },
+      {
+        "id": "velluto-ottanio",
+        "name": "Velluto ottanio",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/531.webp",
+        "body": "/img/shop/body/531.webp",
+        "color": "#244b6e",
+        "lining": "ottanio",
+        "strap": "nero"
+      },
+      {
+        "id": "velluto-zaffiro",
+        "name": "Velluto blu zaffiro",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/532.webp",
+        "body": "/img/shop/body/532.webp",
+        "color": "#1e3465",
+        "lining": "oliva",
+        "strap": "blu"
+      },
+      {
+        "id": "seta-prugna",
+        "name": "Seta prugna",
+        "family": "Seta",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/533.webp",
+        "body": "/img/shop/body/533.webp",
+        "color": "#353147",
+        "lining": "nero",
+        "strap": "prugna"
+      },
+      {
+        "id": "velluto-bordeaux",
+        "name": "Velluto bordeaux",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/534.webp",
+        "body": "/img/shop/body/534.webp",
+        "color": "#46141a",
+        "lining": "nero",
+        "strap": "nero"
+      },
+      {
+        "id": "damasco-argento",
+        "name": "Damasco argento",
+        "family": "Damasco",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/535.webp",
+        "body": "/img/shop/body/535.webp",
+        "color": "#8f9ba0",
+        "lining": "perla",
+        "strap": "nero"
+      },
+      {
+        "id": "seta-rame",
+        "name": "Seta rame",
+        "family": "Seta",
+        "group": "broccati",
+        "thumb": "/img/shop/fabric/536.webp",
+        "body": "/img/shop/body/536.webp",
+        "color": "#976f62",
+        "lining": "righe-rame",
+        "strap": "rame"
+      },
+      {
+        "id": "velluto-avio",
+        "name": "Velluto blu avio",
+        "family": "Velluto",
+        "group": "velluti",
+        "thumb": "/img/shop/fabric/538.webp",
+        "body": "/img/shop/body/538.webp",
+        "color": "#203a59",
+        "lining": "fiori-blu",
+        "strap": "nero"
+      }
+    ],
+    "groups": [
+      [
+        "tutti",
+        "Tutti"
+      ],
+      [
+        "fantasia",
+        "Fantasie"
+      ],
+      [
+        "velluti",
+        "Velluti"
+      ],
+      [
+        "broccati",
+        "Broccati e sete"
+      ]
+    ],
+    "linings": [
+      {
+        "id": "crema",
+        "name": "Crema",
+        "thumb": "/img/shop/lining/crema-s.webp",
+        "img": "/img/shop/lining/crema.webp",
+        "dentro": "/img/shop/view/dentro/crema.webp",
+        "tasca": "/img/shop/view/tasca/crema.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "argento",
+        "name": "Argento chiaro",
+        "thumb": "/img/shop/lining/argento-s.webp",
+        "img": "/img/shop/lining/argento.webp",
+        "dentro": "/img/shop/view/dentro/argento.webp",
+        "tasca": "/img/shop/view/tasca/argento.webp",
+        "button": "bronzo",
+        "tag": "bianco"
+      },
+      {
+        "id": "perla",
+        "name": "Raso perla",
+        "thumb": "/img/shop/lining/perla-s.webp",
+        "img": "/img/shop/lining/perla.webp",
+        "dentro": "/img/shop/view/dentro/perla.webp",
+        "tasca": "/img/shop/view/tasca/perla.webp",
+        "button": "argento",
+        "tag": "nero"
+      },
+      {
+        "id": "nero",
+        "name": "Raso nero",
+        "thumb": "/img/shop/lining/nero-s.webp",
+        "img": "/img/shop/lining/nero.webp",
+        "dentro": "/img/shop/view/dentro/nero.webp",
+        "tasca": "/img/shop/view/tasca/nero.webp",
+        "button": "nero",
+        "tag": "nero"
+      },
+      {
+        "id": "blu",
+        "name": "Blu",
+        "thumb": "/img/shop/lining/blu-s.webp",
+        "img": "/img/shop/lining/blu.webp",
+        "dentro": "/img/shop/view/dentro/blu.webp",
+        "tasca": "/img/shop/view/tasca/blu.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "blu-notte",
+        "name": "Raso blu notte",
+        "thumb": "/img/shop/lining/blu-notte-s.webp",
+        "img": "/img/shop/lining/blu-notte.webp",
+        "dentro": "/img/shop/view/dentro/blu-notte.webp",
+        "tasca": "/img/shop/view/tasca/blu-notte.webp",
+        "button": "argento",
+        "tag": "nero"
+      },
+      {
+        "id": "viola",
+        "name": "Raso viola",
+        "thumb": "/img/shop/lining/viola-s.webp",
+        "img": "/img/shop/lining/viola.webp",
+        "dentro": "/img/shop/view/dentro/viola.webp",
+        "tasca": "/img/shop/view/tasca/viola.webp",
+        "button": "argento",
+        "tag": "argento"
+      },
+      {
+        "id": "fucsia",
+        "name": "Raso fucsia",
+        "thumb": "/img/shop/lining/fucsia-s.webp",
+        "img": "/img/shop/lining/fucsia.webp",
+        "dentro": "/img/shop/view/dentro/fucsia.webp",
+        "tasca": "/img/shop/view/tasca/fucsia.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "ottanio",
+        "name": "Raso ottanio",
+        "thumb": "/img/shop/lining/ottanio-s.webp",
+        "img": "/img/shop/lining/ottanio.webp",
+        "dentro": "/img/shop/view/dentro/ottanio.webp",
+        "tasca": "/img/shop/view/tasca/ottanio.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "menta",
+        "name": "Raso menta",
+        "thumb": "/img/shop/lining/menta-s.webp",
+        "img": "/img/shop/lining/menta.webp",
+        "dentro": "/img/shop/view/dentro/menta.webp",
+        "tasca": "/img/shop/view/tasca/menta.webp",
+        "button": "argento",
+        "tag": "bianco"
+      },
+      {
+        "id": "oliva",
+        "name": "Verde oliva",
+        "thumb": "/img/shop/lining/oliva-s.webp",
+        "img": "/img/shop/lining/oliva.webp",
+        "dentro": "/img/shop/view/dentro/oliva.webp",
+        "tasca": "/img/shop/view/tasca/oliva.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "fiori-blu",
+        "name": "Fiori su blu",
+        "thumb": "/img/shop/lining/fiori-blu-s.webp",
+        "img": "/img/shop/lining/fiori-blu.webp",
+        "dentro": "/img/shop/view/dentro/fiori-blu.webp",
+        "tasca": "/img/shop/view/tasca/fiori-blu.webp",
+        "button": "bronzo",
+        "tag": "oro"
+      },
+      {
+        "id": "fiori-autunno",
+        "name": "Fiori d’autunno",
+        "thumb": "/img/shop/lining/fiori-autunno-s.webp",
+        "img": "/img/shop/lining/fiori-autunno.webp",
+        "dentro": "/img/shop/view/dentro/fiori-autunno.webp",
+        "tasca": "/img/shop/view/tasca/fiori-autunno.webp",
+        "button": "bronzo",
+        "tag": "bronzo"
+      },
+      {
+        "id": "damasco",
+        "name": "Damascato grigio",
+        "thumb": "/img/shop/lining/damasco-s.webp",
+        "img": "/img/shop/lining/damasco.webp",
+        "dentro": "/img/shop/view/dentro/damasco.webp",
+        "tasca": "/img/shop/view/tasca/damasco.webp",
+        "button": "argento",
+        "tag": "nero"
+      },
+      {
+        "id": "geometrico",
+        "name": "Geometrico argento",
+        "thumb": "/img/shop/lining/geometrico-s.webp",
+        "img": "/img/shop/lining/geometrico.webp",
+        "dentro": "/img/shop/view/dentro/geometrico.webp",
+        "tasca": "/img/shop/view/tasca/geometrico.webp",
+        "button": "nero",
+        "tag": "nero"
+      },
+      {
+        "id": "righe-rame",
+        "name": "Righe rame e azzurro",
+        "thumb": "/img/shop/lining/righe-rame-s.webp",
+        "img": "/img/shop/lining/righe-rame.webp",
+        "dentro": "/img/shop/view/dentro/righe-rame.webp",
+        "tasca": "/img/shop/view/tasca/righe-rame.webp",
+        "button": "oro",
+        "tag": "oro"
+      },
+      {
+        "id": "riflessi",
+        "name": "Riflessi argento",
+        "thumb": "/img/shop/lining/riflessi-s.webp",
+        "img": "/img/shop/lining/riflessi.webp",
+        "dentro": "/img/shop/view/dentro/riflessi.webp",
+        "tasca": "/img/shop/view/tasca/riflessi.webp",
+        "button": "argento",
+        "tag": "argento"
+      }
+    ],
+    "straps": [
+      {
+        "id": "nero",
+        "name": "Nero",
+        "color": "#1d1c22"
+      },
+      {
+        "id": "blu",
+        "name": "Blu",
+        "color": "#1d2c66"
+      },
+      {
+        "id": "prugna",
+        "name": "Prugna",
+        "color": "#3a1f2e"
+      },
+      {
+        "id": "rosso",
+        "name": "Rosso",
+        "color": "#a8323a"
+      },
+      {
+        "id": "ottanio",
+        "name": "Ottanio",
+        "color": "#23727a"
+      },
+      {
+        "id": "rame",
+        "name": "Rame",
+        "color": "#80503c"
+      },
+      {
+        "id": "avorio",
+        "name": "Avorio",
+        "color": "#e6dfd3"
+      }
+    ],
+    "buttons": [
+      {
+        "id": "oro",
+        "name": "Oro",
+        "img": "/img/shop/hw/bottone-oro.webp"
+      },
+      {
+        "id": "argento",
+        "name": "Argento",
+        "img": "/img/shop/hw/bottone-argento.webp"
+      },
+      {
+        "id": "bronzo",
+        "name": "Bronzo",
+        "img": "/img/shop/hw/bottone-bronzo.webp"
+      },
+      {
+        "id": "nero",
+        "name": "Nero lucido",
+        "img": "/img/shop/hw/bottone-nero.webp"
+      }
+    ],
+    "tags": [
+      {
+        "id": "oro",
+        "name": "Oro",
+        "img": "/img/shop/hw/targhetta-oro.webp"
+      },
+      {
+        "id": "argento",
+        "name": "Argento",
+        "img": "/img/shop/hw/targhetta-argento.webp"
+      },
+      {
+        "id": "bronzo",
+        "name": "Bronzo",
+        "img": "/img/shop/hw/targhetta-bronzo.webp"
+      },
+      {
+        "id": "bianco",
+        "name": "Bianca",
+        "img": "/img/shop/hw/targhetta-bianco.webp"
+      },
+      {
+        "id": "nero",
+        "name": "Nera",
+        "img": "/img/shop/hw/targhetta-nero.webp"
+      }
+    ]
+  },
+  "shopper-marina": {
+    "outer": [
+      {
+        "id": "stella-marina",
+        "name": "Stella marina e coralli",
+        "family": "Cotone stampato",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/star.webp",
+        "photo": {
+          "blu": "/img/shop/mare/star-blu.webp",
+          "nat": "/img/shop/mare/star-nat.webp"
+        },
+        "color": "#8fc7d8",
+        "strap": "blu"
+      },
+      {
+        "id": "corallo-dorato",
+        "name": "Corallo dorato",
+        "family": "Cotone stampato",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/gold.webp",
+        "photo": {
+          "blu": "/img/shop/mare/gold-blu.webp",
+          "nat": "/img/shop/mare/gold-nat.webp"
+        },
+        "color": "#4f8fd0",
+        "strap": "blu"
+      },
+      {
+        "id": "conchiglie",
+        "name": "Conchiglie su panna",
+        "family": "Cotone stampato",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/conch.webp",
+        "photo": {
+          "blu": "/img/shop/mare/conch-blu.webp",
+          "nat": "/img/shop/mare/conch-nat.webp"
+        },
+        "color": "#eadfc4",
+        "strap": "blu"
+      },
+      {
+        "id": "cactus",
+        "name": "Vasi di cactus",
+        "family": "Cotone stampato",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/vase.webp",
+        "photo": {
+          "blu": "/img/shop/mare/vase-blu.webp",
+          "nat": "/img/shop/mare/vase-nat.webp"
+        },
+        "color": "#e3b7c6",
+        "strap": "blu"
+      },
+      {
+        "id": "righe-azzurre",
+        "name": "Righe azzurre",
+        "family": "Tela a righe",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/bluestripe.webp",
+        "photo": {
+          "blu": "/img/shop/mare/bluestripe-blu.webp",
+          "nat": "/img/shop/mare/bluestripe-nat.webp"
+        },
+        "color": "#a9c3dc",
+        "strap": "blu"
+      },
+      {
+        "id": "righe-tortora",
+        "name": "Righe tortora",
+        "family": "Tela a righe",
+        "group": "marini",
+        "thumb": "/img/shop/fabric/beige.webp",
+        "photo": {
+          "blu": "/img/shop/mare/beige-blu.webp",
+          "nat": "/img/shop/mare/beige-nat.webp"
+        },
+        "color": "#b9a794",
+        "strap": "nat"
+      }
+    ],
+    "groups": [],
+    "linings": [],
+    "straps": [
+      {
+        "id": "blu",
+        "name": "Blu navy",
+        "color": "#1f2f5c"
+      },
+      {
+        "id": "nat",
+        "name": "Naturale",
+        "color": "#ece0cd"
+      }
+    ]
+  }
+}

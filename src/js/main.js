@@ -2,7 +2,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' });
 
 (function () {
-  var KEY = 'roberta-cart';
+  var KEY = 'robi-cart';
   var eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -21,6 +21,27 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     remove: function (id) { Cart.save(Cart.items().filter(function (x) { return x.id !== id; })); },
     open: function () { var d = document.getElementById('drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); },
     close: function () { var d = document.getElementById('drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); },
+    // borse simili a quelle nel carrello, tra gli articoli e il subtotale
+    more: function (items) {
+      var box = document.getElementById('drawer-more'), all = [];
+      (window.PRODUCTS || []).forEach(function (m) { m.variants.forEach(function (v) { all.push({ m: m, v: v }); }); });
+      var inCart = function (o) { return items.some(function (x) { return x.id === o.v.id; }); };
+      var mine = all.filter(inCart);
+      var score = function (o) {
+        return mine.reduce(function (n, c) { return n + (c.m === o.m ? 1 : 0) + (c.v.group === o.v.group ? 2 : 0) + (c.v.fabricId === o.v.fabricId ? 3 : 0) + (c.v.lining && c.v.lining === o.v.lining ? 1 : 0); }, 0);
+      };
+      var list = all.filter(function (o) { return !inCart(o); }).sort(function (a, b) { return score(b) - score(a); }).slice(0, 8);
+      box.hidden = !mine.length || !list.length;
+      if (box.hidden) { box.innerHTML = ''; return; }
+      box.innerHTML = '<h3>Altre borse simili</h3><div class="more-row" data-lenis-prevent>' + list.map(function (o) {
+        return '<div class="more"><a href="/borse/' + o.m.slug + '/?v=' + esc(o.v.id) + '"><img src="' + esc(o.v.card) + '" alt="' + esc(o.m.name + ', ' + o.v.name) + '"><span>' + esc(o.v.name) + '</span></a><button data-more="' + esc(o.v.id) + '" aria-label="Aggiungi ' + esc(o.v.name) + ' al carrello">+ € ' + (o.v.price || o.m.price) + '</button></div>';
+      }).join('') + '</div>';
+    },
+    addById: function (id) {
+      (window.PRODUCTS || []).forEach(function (m) { m.variants.forEach(function (v) {
+        if (v.id === id) Cart.add({ id: v.id, name: m.name, variant: v.name, price: v.price || m.price, max: v.stock || 5, img: v.card, url: '/borse/' + m.slug + '/?v=' + v.id });
+      }); });
+    },
     render: function () {
       var items = Cart.items(), body = document.getElementById('drawer-body');
       var count = items.reduce(function (n, x) { return n + x.qty; }, 0);
@@ -29,12 +50,13 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       document.getElementById('drawer').classList.toggle('is-empty', !items.length);
       document.getElementById('drawer-total').textContent = eur.format(total);
       document.getElementById('checkout-btn').disabled = !items.length;
-      if (!items.length) { body.innerHTML = '<p class="empty">La tua borsa è vuota.</p>'; return; }
+      Cart.more(items);
+      if (!items.length) { body.innerHTML = '<p class="empty">Il tuo carrello è vuoto.</p>'; return; }
       body.innerHTML = items.map(function (x) {
         return '<div class="line">' +
-          '<a class="line-img" href="' + esc(x.url) + '" style="background:' + esc(x.color) + '"><img src="' + esc(x.img) + '" alt="" onerror="this.remove()"></a>' +
+          '<a class="line-img" href="' + esc(x.url) + '"><img src="' + esc(x.img) + '" alt="" onerror="this.remove()"></a>' +
           '<div><h4>' + esc(x.name) + '</h4><small>' + esc(x.variant) + '</small>' +
-          '<div class="qty"><button data-dec="' + esc(x.id) + '" aria-label="Meno">−</button><span>' + x.qty + '</span><button data-inc="' + esc(x.id) + '" aria-label="Più">+</button></div></div>' +
+          (x.max > 1 ? '<div class="qty"><button data-dec="' + esc(x.id) + '" aria-label="Togli uno"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + x.qty + '</span><button data-inc="' + esc(x.id) + '" aria-label="Aggiungi uno"' + (x.qty >= x.max ? ' disabled' : '') + '>+</button></div>' : '<div class="qty">Pezzo unico</div>') + '</div>' +
           '<div class="line-right"><div>' + eur.format(x.price * x.qty) + '</div><button class="line-remove" data-rm="' + esc(x.id) + '">Rimuovi</button></div></div>';
       }).join('');
     }
@@ -59,16 +81,21 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     function show() {
       var v = state.v;
       baseColor = v.swatch; tint(null);
-      img.style.display = ''; img.src = v.images[state.i] || ''; img.onerror = function () { img.style.display = 'none'; };
+      var src = v.images[state.i] || '';
+      if (img.getAttribute('src') !== src) {
+        img.src = src;
+        if (img.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) img.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+      img.style.display = ''; img.onerror = function () { img.style.display = 'none'; };
       $('pdp-variant-name').textContent = v.name;
-      $('pdp-fabric').textContent = v.fabric || '';
+      $('pdp-fabric').textContent = v.liningName ? '· fodera ' + v.liningName.toLowerCase() : '· ' + v.fabric.toLowerCase();
       $('pdp-price').textContent = '€ ' + price(v);
-      $('pdp-stock').textContent = v.stock <= 0 ? 'Esaurita' : v.stock <= 2 ? 'Ultimi ' + v.stock + ' pezzi' : 'Disponibile';
-      add.disabled = v.stock <= 0;
+      $('pdp-stock').textContent = v.stock > 0 ? 'Pezzo unico, già pronto' : 'Su ordinazione, cucita per te';
+      $('pdp-custom').href = '/?v=' + v.id + '#crea';
       thumbs.innerHTML = '';
       if (v.images.length > 1) v.images.forEach(function (src, i) {
         var b = document.createElement('button'); b.className = i === state.i ? 'on' : '';
-        b.innerHTML = '<img src="' + esc(src) + '" alt="">';
+        b.innerHTML = '<img src="' + esc(src) + '" alt="">'; b.setAttribute('aria-label', 'Foto ' + (i + 1));
         b.onclick = function () { state.i = i; show(); };
         thumbs.appendChild(b);
       });
@@ -77,16 +104,13 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
 
     m.variants.forEach(function (v) {
       var b = document.createElement('button');
-      b.dataset.id = v.id; b.title = v.name; b.style.background = v.swatch;
-      if (v.stock <= 0) b.classList.add('out');
-      b.onclick = function () { state.v = v; state.i = 0; show(); };
+      b.dataset.id = v.id; b.title = v.name; b.setAttribute('aria-label', v.name + (v.liningName ? ', fodera ' + v.liningName : '')); b.style.backgroundImage = 'url(' + v.thumb + ')';
+      b.onclick = function () { state.v = v; state.i = 0; show(); history.replaceState(null, '', '?v=' + v.id); };
       sw.appendChild(b);
     });
 
     add.addEventListener('click', function () {
-      var v = state.v;
-      Cart.add({ id: v.id, name: m.name, variant: v.name, price: price(v), max: v.stock,
-                 img: v.images[0] || '', color: v.swatch, url: location.pathname });
+      Cart.addById(state.v.id);
     });
     show();
   }
@@ -102,423 +126,308 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     if (inc) Cart.setQty(inc.dataset.inc, find(inc.dataset.inc).qty + 1);
     if (dec) Cart.setQty(dec.dataset.dec, find(dec.dataset.dec).qty - 1);
     if (rm) Cart.remove(rm.dataset.rm);
+    var more = t.closest('[data-more]'); if (more) Cart.addById(more.dataset.more);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') Cart.close(); });
 
   document.addEventListener('DOMContentLoaded', function () {
     Cart.render();
 
-    // index: hover su card, pallini e tessuti
     document.querySelectorAll('.card').forEach(function (card) {
-      var first = card.querySelector('.dot').dataset.color;
-      card.addEventListener('mouseenter', function () { tint(first); });
+      card.addEventListener('mouseenter', function () { tint(card.dataset.color); });
       card.addEventListener('mouseleave', function () { tint(null); });
-      card.querySelectorAll('.dot').forEach(function (d) {
-        d.addEventListener('mouseenter', function () { tint(d.dataset.color); });
-        d.addEventListener('mouseleave', function () { tint(first); });
-      });
     });
-    document.querySelectorAll('.tile').forEach(function (t) {
-      var c = t.querySelector('.tile-img').style.backgroundColor;
-      t.addEventListener('mouseenter', function () { tint(c); });
-      t.addEventListener('mouseleave', function () { tint(null); });
-    });
+    // collezione: due categorie, poi le borse di quella scelta
+    var cats = document.getElementById('cats'), grid = document.getElementById('grid'), swap;
+    function pickCat(slug) {
+      cats.classList.add('picked');
+      cats.querySelectorAll('.cat').forEach(function (c) { var on = c.dataset.cat === slug; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+      grid.classList.add('leaving'); clearTimeout(swap);
+      swap = setTimeout(function () {
+        var i = 0;
+        grid.querySelectorAll('.card').forEach(function (c) { c.hidden = c.dataset.model !== slug; if (!c.hidden) c.style.setProperty('--k', Math.min(i++, 14)); });
+        grid.hidden = false; grid.classList.remove('leaving');
+      }, grid.hidden ? 0 : 200);
+    }
+    if (cats) {
+      cats.addEventListener('click', function (e) { var b = e.target.closest('.cat'); if (b && !b.classList.contains('on')) pickCat(b.dataset.cat); });
+      var c0 = new URLSearchParams(location.search).get('c');
+      if (c0 && cats.querySelector('[data-cat="' + CSS.escape(c0) + '"]')) pickCat(c0);
+    }
+
+    // riflesso del vetro che segue il puntatore
+    document.addEventListener('pointermove', function (e) {
+      var g = e.target.closest && e.target.closest('.btn, .cfg-view button, .bag-btn, .nav-pill'); if (!g) return;
+      var r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
 
     if (window.MODEL) initProduct();
 
+    // ordine via email: il pagamento online arriverà più avanti
     document.getElementById('checkout-btn').addEventListener('click', function () {
-      var btn = this; btn.disabled = true; btn.textContent = 'Un attimo…';
-      fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: Cart.items().map(function (x) { return { id: x.id, qty: x.qty }; }) })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d.url) window.location = d.url; else throw new Error(d.error || 'errore');
-      }).catch(function () { alert('Pagamento non disponibile al momento. Riprova.'); btn.disabled = false; btn.textContent = 'Vai al pagamento'; });
+      var items = Cart.items(), total = items.reduce(function (n, x) { return n + x.qty * x.price; }, 0);
+      var text = ['Ciao Roberta! Vorrei ordinare:', ''].concat(items.map(function (x) {
+        return '- ' + x.name + ', ' + x.variant + ' (cod. ' + x.id + ') x' + x.qty + ': € ' + x.price * x.qty;
+      }), ['', 'Subtotale: € ' + total + ' (spedizione esclusa)', '', 'Nome:', 'Indirizzo di spedizione:', 'Telefono:']).join('\n');
+      location.href = 'mailto:' + window.SHOP_EMAIL + '?subject=' + encodeURIComponent('Ordine dal sito Robi') + '&body=' + encodeURIComponent(text);
     });
-
-    // card swatches: hover changes the photo
-    document.querySelectorAll('.card .dot').forEach(function (dot) {
-      dot.addEventListener('mouseenter', function () {
-        var box = dot.closest('.card').querySelector('.card-img'), img = box.querySelector('img');
-        if (img) { img.style.display = ''; img.src = dot.dataset.img; }
-      });
-    });
-
-    // scroll reveal
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.12 });
-    els.forEach(function (el) { io.observe(el); });
   });
 })();
 
 /* ===== CONFIGURATORE ===== */
 (function () {
   var root = document.getElementById('cfg');
-  if (!root || !window.PRODUCTS || !window.PRODUCTS.length) return;
-  var P = window.PRODUCTS, EMAIL = window.CFG_EMAIL || '';
+  if (!root || !window.PRODUCTS || !window.CONFIG) return;
+  var P = window.PRODUCTS, C = window.CONFIG, EMAIL = window.SHOP_EMAIL || '';
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-
-  /* ---------- CONFIG ---------- */
-  var SUR = { mono:0, cotone:0, velluto:0, seta:0, raso:0, broccato:0, damasco:0, jacquard:0, lana:0, lino:0, sizeCustom:0 };
-  var FAMS = [
-    ['cotone','Cotone','cotton'], ['velluto','Velluto','velvet'], ['seta','Seta','silk'],
-    ['raso','Raso','silk'], ['broccato','Broccato','brocade'], ['damasco','Damasco','brocade'],
-    ['jacquard','Jacquard','brocade'], ['lana','Lana','wool'], ['lino','Lino','linen']
-  ];
-  var COLORS = [
-    { n:'Nero notte', c:'#1b1d2e' }, { n:'Blu notte', c:'#1f2a55' }, { n:'Blu ardesia', c:'#2b4a5e' },
-    { n:'Petrolio', c:'#1c6176' },   { n:'Verde acqua', c:'#1b6f6b' }, { n:'Verde salvia', c:'#9db98c' },
-    { n:'Rosa antico', c:'#b57a82' },{ n:'Rosso', c:'#b3202f' },       { n:'Rosso perla', c:'#b8324b' },
-    { n:'Rame', c:'#8a5a50' },       { n:'Antracite', c:'#5a5659' },  { n:'Tortora', c:'#b9a794' },
-    { n:'Avorio', c:'#e3c4b2' },     { n:'Argento', c:'#c9c1b4' },    { n:'Azzurro', c:'#4f8fd0' }
-  ];
-  var STRAP = [{ id:'self',n:'Tono su tono' },{ id:'navy',n:'Blu navy',c:'#1f2f5c' },{ id:'black',n:'Nero',c:'#1d1a1c' },{ id:'ivory',n:'Avorio',c:'#efe6d6' },{ id:'pink',n:'Rosa shocking',c:'#ff4f9a' },{ id:'taupe',n:'Tortora',c:'#a89580' }];
-  var LINING = [{ id:'ivory',n:'Avorio',c:'#f1e8da' },{ id:'blush',n:'Rosa cipria',c:'#eab9c8' },{ id:'pink',n:'Rosa shocking',c:'#ff4f9a' },{ id:'navy',n:'Blu navy',c:'#1f2f5c' },{ id:'black',n:'Nero',c:'#1d1a1c' }];
-  var SIZE = [{ id:'std',n:'Standard' },{ id:'custom',n:'Su misura' }];
-  var MONOC = [{ id:'auto',n:'Tono su tono' },{ id:'gold',n:'Oro',c:'#c9a24a' },{ id:'silver',n:'Argento',c:'#d3d6dc' }];
-  var STEPS = ['Modello','Tessuto','Dettagli','Richiesta'];
-  var defaults = function (slug) { return slug === 'mare' ? { strap:'navy', lining:'ivory', size:'std' } : { strap:'self', lining:'ivory', size:'std' }; };
-  /* chiusura non è più un'opzione: Mare aperta, tutto il resto bottone magnetico */
-  var closureOf = function (slug) { return slug === 'mare' ? 'open' : 'btn'; };
-
-  /* ---------- colori ---------- */
-  function rgb(h){ h=String(h).replace('#',''); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16)||0; }); }
-  function hex(a){ return '#'+a.map(function(x){ return ('0'+Math.round(Math.max(0,Math.min(255,x))).toString(16)).slice(-2); }).join(''); }
-  function mix(h,t,k){ var a=rgb(h),b=rgb(t); return hex(a.map(function(x,i){ return x+(b[i]-x)*k; })); }
-  function lum(h){ var a=rgb(h); return .299*a[0]+.587*a[1]+.114*a[2]; }
-  function dist(a,b){ var x=rgb(a),y=rgb(b); return Math.sqrt(Math.pow(x[0]-y[0],2)+Math.pow(x[1]-y[1],2)+Math.pow(x[2]-y[2],2)); }
-  function pick(list,id){ return list.find(function(x){ return x.id===id; })||list[0]; }
-  function V(c,o,mc){
-    var s=pick(STRAP,o.strap), l=pick(LINING,o.lining);
-    var m = mc==='gold' ? '#c9a24a' : mc==='silver' ? '#d3d6dc' : (lum(c)>150 ? mix(c,'#000',.5) : mix(c,'#fff',.78));
-    return { '--f':c, '--fh':mix(c,'#fff',.3), '--fl':mix(c,'#000',.3), '--fx':mix(c,'#fff',.72),
-             '--s':s.c||mix(c,'#000',.2), '--l':l.c, '--m':m };
-  }
-  function css(v){ return Object.keys(v).map(function(k){ return k+':'+v[k]; }).join(';'); }
-
-  /* ---------- tessuti ---------- */
-  var famOf = function(f){ var w=String(f||'').toLowerCase().split(' ')[0]; return w==='tela'?'cotone':w; };
-  var TILES = [];
-  P.forEach(function(m){ m.variants.forEach(function(v){
-    TILES.push({ id:v.id, name:v.name, fam:famOf(v.fabric), c:v.swatch,
-                 img:(v.images||[])[0]||'', stock:v.stock, stripe:/righ/i.test(v.name) });
-  }); });
-  var famName = function(id){ var f=FAMS.find(function(x){ return x[0]===id; }); return f?f[1]:''; };
-  function colorName(c){ var k=COLORS.find(function(x){ return x.c===c; }); return k?k.n:'Colore su misura'; }
-  function matchTile(fam,c){
-    var best=null, bd=1e9;
-    TILES.forEach(function(t){ if(t.fam!==fam) return; var d=dist(t.c,c); if(d<bd){ bd=d; best=t; } });
-    return (best && bd<=24) ? best : null;
-  }
-  function texOf(fam,c){
-    var t = matchTile(fam,c);
-    if (t && t.stripe) return 'stripe';
-    var f = FAMS.find(function(x){ return x[0]===fam; });
-    return f ? f[2] : 'cotone';
-  }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var by = function (list, id) { return list.find(function (x) { return x.id === id; }); };
 
   /* ---------- stato ---------- */
-  var st = { tab:0, seen:{}, model:P[0].slug, fam:'velluto', color:'#b57a82', opts:defaults(P[0].slug),
-             mono:'', monoOn:false, monoC:'auto', sent:false, peek:null, peekModel:null, form:{}, mail:null };
-  var model = function(){ return P.find(function(m){ return m.slug===st.model; }); };
-  function price(){
-    var p = model().price;
-    p += SUR[st.fam] || 0;
-    if (st.monoOn && st.mono) p += SUR.mono;
-    if (st.opts.size === 'custom') p += SUR.sizeCustom;
-    return p;
+  var st = { step: 'modello', model: P[0].slug, view: 'out', group: 'tutti', sent: false, form: {}, mail: null };
+  var model = function () { return P.find(function (m) { return m.slug === st.model; }); };
+  var conf = function () { return C[st.model]; };
+  var outer = function () { return by(conf().outer, st.outer); };
+  var strap = function () { return by(conf().straps, st.strap); };
+  var lining = function () { return by(conf().linings, st.lining); };
+  var hasInside = function () { return conf().linings.length > 0; };
+  function setOuter(id) { var o = by(conf().outer, id); st.outer = o.id; st.strap = o.strap; if (hasInside()) setLining(o.lining); }
+  // bottone e targhetta seguono il consiglio finché non li scelgono loro
+  function setLining(id) { st.lining = id; if (!st.ownButton) st.button = lining().button; if (!st.ownTag) st.tag = lining().tag; }
+  function setModel(slug) { st.model = slug; st.group = 'tutti'; st.pocket = 'fodera'; st.example = st.ownButton = st.ownTag = false; st.view = 'out'; setOuter(conf().outer[slug === 'pochette' ? 2 : 0].id); }
+  function steps() {
+    var s = [['modello', 'Modello'], ['tessuto', 'Tessuto']];
+    if (hasInside()) s.push(['interno', 'Interno']);
+    s.push(['tracolla', hasInside() ? 'Tracolla' : 'Manici']);
+    if (hasInside()) s.push(['dettagli', 'Dettagli']);
+    s.push(['richiesta', 'Richiesta']);
+    return s;
   }
+  var stepIndex = function () { return steps().findIndex(function (s) { return s[0] === st.step; }); };
 
-  /* ---------- la borsa (SVG) ---------- */
-  function bag(slug, u) {
-    var mare = slug === 'mare', R = ' width="400" height="400"';
-    var body = mare ? 'M64 190 L336 190 L306 336 Q304 348 292 348 L108 348 Q96 348 94 336 Z' : 'M52 196 Q200 180 348 196 C346 312 282 358 200 358 C118 358 54 312 52 196 Z';
-    var open = mare ? 'M64 190 Q200 164 336 190 Q200 212 64 190 Z' : 'M52 196 Q200 180 348 196 Q200 166 52 196 Z';
-    var edge = mare ? 'M64 190 H336' : 'M52 196 Q200 180 348 196';
-    var stitch = mare ? 'M76 208 H324' : 'M66 214 Q200 199 334 214';
-    var pull = mare ? [296,190] : [285,190], btn = mare ? [200,194] : [200,190];
-    var back = mare ? '<path class="st" stroke-width="12" opacity=".7" d="M150 192 C146 94 254 94 250 192"/>' : '<path class="st" stroke-width="7" d="M84 194 C66 50 334 50 316 194"/>';
-    var front = mare ? '<path class="st" stroke-width="15" d="M116 196 C104 62 296 62 284 196"/>' : '';
-    var P6 = function(id,w,h,inner){ return '<pattern id="'+id+u+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse">'+inner+'</pattern>'; };
-    var defs = '<defs><clipPath id="c'+u+'"><path d="'+body+'"/></clipPath>'+
-      '<linearGradient id="g'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>'+
-      '<radialGradient id="h'+u+'" cx=".3" cy=".3" r=".65"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
-      '<linearGradient id="k'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s-hi"/><stop offset=".25" class="s-lo"/><stop offset=".5" class="s-hi"/><stop offset=".75" class="s-lo"/><stop offset="1" class="s-hi"/></linearGradient>'+
-      '<filter id="n'+u+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 -.15"/></filter>'+
-      P6('pc',6,6,'<path class="ln-h" stroke-width=".9" d="M0 3H6M3 0V6"/>')+
-      P6('ps',400,46,'<rect class="fx" width="400" height="22"/>')+
-      P6('pb',60,60,'<path class="ln-h" stroke-width="1.5" d="M30 6L46 30L30 54L14 30Z"/><path class="ln-l" stroke-width="1" d="M30 14L39 30L30 46L21 30Z"/><circle class="fl-h" cx="30" cy="30" r="4"/><circle class="fl-h" cx="0" cy="0" r="4"/><circle class="fl-h" cx="60" cy="0" r="4"/><circle class="fl-h" cx="0" cy="60" r="4"/><circle class="fl-h" cx="60" cy="60" r="4"/>')+
-      P6('pw',8,9,'<path class="ln-l" stroke-width="1.6" d="M0 1L4 8L8 1"/>')+
-      P6('pl',14,14,'<path class="ln-h" stroke-width="1" d="M0 3H14M0 10H14"/><path class="ln-l" stroke-width="1" d="M4 0V14M11 0V14"/>')+'</defs>';
-    var fab = '<g clip-path="url(#c'+u+')"><rect class="fab"'+R+'/>'+
-      '<rect class="tl t-cotton"'+R+' fill="url(#pc'+u+')"/><rect class="tl t-stripe"'+R+' fill="url(#ps'+u+')"/>'+
-      '<rect class="tl t-velvet"'+R+' filter="url(#n'+u+')"/><rect class="tl t-silk"'+R+' fill="url(#k'+u+')"/>'+
-      '<rect class="tl t-brocade"'+R+' fill="url(#pb'+u+')"/><rect class="tl t-wool"'+R+' fill="url(#pw'+u+')"/><rect class="tl t-linen"'+R+' fill="url(#pl'+u+')"/>'+
-      '<rect'+R+' fill="url(#g'+u+')"/><rect'+R+' fill="url(#h'+u+')"/></g>';
-    return '<svg viewBox="0 0 400 400" aria-hidden="true">'+defs+
-      '<ellipse cx="200" cy="378" rx="118" ry="9" fill="rgba(70,10,45,.28)" style="filter:blur(7px)"/>'+back+
-      '<path class="lin'+(mare?' in-m':'')+'" d="'+open+'"/>'+fab+
-      '<path class="stitch" d="'+stitch+'"/>'+
-      '<g class="c-zip"><path d="'+edge+'" fill="none" stroke="#cdb98a" stroke-width="3.2" stroke-dasharray="2.5 2"/><rect x="'+pull[0]+'" y="'+pull[1]+'" width="8" height="20" rx="3" fill="#cdb98a"/></g>'+
-      '<g class="c-btn"><circle cx="'+btn[0]+'" cy="'+btn[1]+'" r="8" fill="#cdb98a"/><circle cx="'+btn[0]+'" cy="'+btn[1]+'" r="3.5" fill="rgba(0,0,0,.25)"/></g>'+
-      front+'<text class="mono" x="200" y="'+(mare?288:304)+'" text-anchor="middle"></text></svg>';
-  }
-
-  /* ---------- palco ---------- */
-  var stage = $('cfg-stage'), fl = $('cfg-float'), bagBox = $('cfg-bag'), pv = $('cfg-pv');
-  var inView = false, shown = 0, target = -1, tw;
-
-  function setPrice(n) {
-    if (n === target) return; target = n; cancelAnimationFrame(tw);
-    var from = shown, t0 = performance.now();
-    (function f(now) {
-      var k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3);
-      shown = Math.round(from + (n - from) * e); pv.textContent = '€ ' + shown;
-      if (k < 1) tw = requestAnimationFrame(f);
-    })(t0);
-  }
-  function applyTint() {
-    if (!window.tint) return;
-    window.tint(inView ? (st.peek ? st.peek.c : st.color) : null);
-  }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; applyTint(); }, { threshold: .2 }).observe(root);
-
-  function paint() {
-    var slug = st.peekModel || st.model;
-    var o = st.peekModel ? defaults(slug) : st.opts;
-    var c = st.peek ? st.peek.c : st.color;
-    var fam = st.peek ? st.peek.fam : st.fam;
-    var M = P.find(function (m) { return m.slug === slug; });
-    var v = V(c, o, st.monoC); Object.keys(v).forEach(function (k) { stage.style.setProperty(k, v[k]); });
-    stage.dataset.tex = texOf(fam, c);
-    stage.dataset.closure = closureOf(slug);
-    if (stage.dataset.slug !== slug) {
-      stage.dataset.slug = slug; fl.innerHTML = bag(slug, 's');
-      fl.classList.remove('cfg-swap'); void fl.offsetWidth; fl.classList.add('cfg-swap');
+  /* ---------- la borsa: foto vere dei tessuti sulla sagoma della pochette ---------- */
+  var SHAPE = (function () {
+    var W = 900, H = 820, c = 130, l = [], r = [];
+    for (var y = 0; y <= H; y += 5) {
+      var x = 10 + 75 * Math.pow(y / H, 1.4), k = (y - (H - c)) / c;
+      if (k > 0) x += 95 * (1 - Math.sqrt(Math.max(0, 1 - k * k)));
+      l.push(x.toFixed(1) + ' ' + y); r.unshift((W - x).toFixed(1) + ' ' + y);
     }
-    var mt = stage.querySelector('.mono'); if (mt) mt.textContent = st.monoOn ? st.mono : '';
-    var ref = $('cfg-ref'), t = matchTile(fam, c);
-    if (t && t.img) {
-      ref.innerHTML = '<img src="' + esc(t.img) + '" alt="" onerror="this.parentNode.classList.remove(\'on\')">';
-      ref.classList.add('on');
-    } else ref.classList.remove('on');
-    $('cfg-label').innerHTML = '<small>' + esc(M.name) + ' · ' + esc(famName(fam)) + '</small>' + esc(colorName(c));
-    setPrice(price()); applyTint();
+    return 'M' + l.concat(r).join('L') + 'Z';
+  })();
+  // contorni ricavati dalle foto vere: borsa aperta dall'alto e tasca interna
+  var MOUTH = 'M59 396L65 379L73 363L82 347L91 332L102 317L114 304L126 290L139 277L152 264L165 251L179 239L192 227L205 215L219 203L233 192L246 181L260 170L274 160L289 149L303 139L318 130L333 121L348 112L364 103L380 95L396 88L413 80L430 74L447 68L464 62L481 57L499 53L517 49L535 46L552 44L570 43L588 43L605 45L623 48L640 53L656 58L673 65L689 73L705 82L720 91L735 101L750 111L765 121L779 132L793 143L807 155L820 167L833 179L846 192L857 205L869 219L880 233L890 248L900 263L910 278L918 294L926 310L933 326L939 343L944 360L949 377L952 395L955 412L956 430L956 448L955 466L953 484L949 502L943 519L936 536L927 551L918 567L907 581L896 594L884 607L871 619L858 630L844 641L830 652L815 662L800 672L785 681L769 691L754 700L738 709L722 719L706 728L690 737L674 746L658 754L641 761L625 768L608 774L591 779L574 782L557 785L539 786L522 787L504 786L486 784L469 781L451 777L434 773L417 768L400 762L383 756L366 749L350 742L334 735L318 726L302 718L287 709L272 699L257 689L242 679L228 668L214 657L200 645L186 633L173 621L160 608L148 596L135 582L123 569L112 555L100 541L89 527L79 512L70 497L62 481L57 465L53 449L53 431L55 413Z';
+  var POCKET = 'M177 379Q500 366 858 372Q862 600 886 846Q540 836 185 833Q180 600 177 379Z';
+  var ribbonPath = function (d, w, s) {
+    return '<g fill="none" stroke-linecap="round"><path d="' + d + '" stroke="' + s.color + '" stroke-width="' + w + '"/><path d="' + d + '" stroke="#fff" stroke-opacity=".13" stroke-width="' + w + '" stroke-linecap="butt" stroke-dasharray="2 5"/><path d="' + d + '" stroke="#000" stroke-opacity=".16" stroke-width="' + w + '" stroke-linecap="butt" stroke-dasharray="1 6"/></g>';
+  };
+  function outside(o, s) {
+    var tab = function (x, a) { return '<rect x="' + (x - 22) + '" y="318" width="44" height="74" rx="9" fill="' + s.color + '" transform="rotate(' + a + ' ' + x + ' 355)"/><path d="M' + (x - 15) + ' 380h30" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 4" transform="rotate(' + a + ' ' + x + ' 355)"/>'; };
+    return '<svg viewBox="-60 10 1020 1200" role="img" aria-label="La pochette vista da fuori"><ellipse class="cfg-shadow" cx="450" cy="1160" rx="360" ry="20"/>' + ribbonPath('M44 372C-30 -70 930 -70 856 372', 34, s) +
+      '<image href="' + o.body + '" y="340" width="900" height="820" preserveAspectRatio="none"/>' + tab(44, -6) + tab(856, 6) + '</svg>';
   }
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    stage.addEventListener('mousemove', function (e) {
-      var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      bagBox.style.transform = 'perspective(900px) rotateY(' + (x * 16).toFixed(2) + 'deg) rotateX(' + (-y * 11).toFixed(2) + 'deg)';
-    });
-    stage.addEventListener('mouseleave', function () { bagBox.style.transform = ''; });
+  function above(o, s, li) {
+    return '<svg viewBox="-60 -20 1120 920" role="img" aria-label="La pochette aperta, vista dall’alto"><defs><clipPath id="mouth"><path d="' + MOUTH + '"/></clipPath>' +
+      '<pattern id="rim" patternUnits="userSpaceOnUse" x="-90" y="-60" width="1200" height="1150"><image href="' + o.body + '" width="1200" height="1150" preserveAspectRatio="none"/></pattern></defs>' +
+      '<path class="cfg-shadow" d="' + MOUTH + '" transform="translate(6 34)" stroke="#3c1428" stroke-width="30"/>' +
+      ribbonPath('M66 408C-34 372 -34 486 62 470', 24, s) + ribbonPath('M944 398C1040 372 1040 500 944 480', 24, s) +
+      '<g fill="none" stroke-linejoin="round"><path d="' + MOUTH + '" stroke="url(#rim)" stroke-width="42"/><path d="' + MOUTH + '" stroke="#000" stroke-opacity=".28" stroke-width="42"/><path d="' + MOUTH + '" stroke="url(#rim)" stroke-width="34"/></g>' +
+      '<image href="' + li.dentro + '" width="1000" height="846"/><image href="/img/shop/view/dentro/bottoni-' + st.button + '.webp" width="1000" height="846"/></svg>';
+  }
+  function real(m) { return m.variants.find(function (v) { return v.fabricId === st.outer; }) || m.variants[0]; }
+  function photo(li) { return '<img class="cfg-photo" src="' + esc(li.img) + '" alt="Foto della fodera ' + esc(li.name) + '">'; }
+  // la borsa rovesciata, come nelle foto vere: fascia del tessuto esterno, fodera, tasca, bottone e targhetta
+  function pocketView(o, li, pocket) {
+    // cucite a mano: ogni fodera ha verso, proporzioni e posizioni un po' diverse
+    var n = conf().linings.indexOf(li), r = function (k, a) { return +((((n * k) % 11) / 5 - 1) * a).toFixed(3); };
+    var tilt = 'rotate(' + r(3, 1.3) + ' 500 200)', size = 'translate(500 200) scale(' + (1 + r(7, .03)).toFixed(3) + ' ' + (1 + r(5, .07)).toFixed(3) + ') translate(-500 -200)';
+    var side = n % 2 ? ' translate(1000 0) scale(-1 1)' : '', py = 422 + 222 * r(5, .07), tx = r(4, 9) - (n % 2 ? 16 : 0);
+    var band = 'M34 96Q34 58 74 54Q500 22 926 54Q966 58 966 96L958 214Q500 176 42 214Z';
+    return '<svg viewBox="0 10 1000 960" role="img" aria-label="L’interno della pochette con la tasca, il bottone e la targhetta"><defs><clipPath id="band"><path d="' + band + '"/></clipPath><clipPath id="pk"><path d="' + POCKET + '"/></clipPath>' +
+      '<linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>' +
+      '<filter id="hw" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#1e0a14" flood-opacity=".5"/></filter></defs>' +
+      '<ellipse class="cfg-shadow" cx="510" cy="926" rx="330" ry="22" transform="' + size + '"/><g transform="' + tilt + ' ' + size + side + '"><image href="' + li.tasca + '" width="1000" height="985"/>' +
+      (pocket === 'esterno' ? '<path d="' + POCKET + '" fill="#000" fill-opacity=".35" transform="translate(0 5)" style="filter:blur(4px)"/><image href="' + o.body + '" x="60" y="330" width="920" height="838" preserveAspectRatio="none" clip-path="url(#pk)"/><image href="/img/shop/view/tasca/ombre.webp" width="1000" height="985" clip-path="url(#pk)"/>' : '') + '</g>' +
+      '<path d="M46 208Q500 172 954 208L950 232Q500 196 50 232Z" fill="#000" fill-opacity=".4" style="filter:blur(7px)"/>' +
+      '<g clip-path="url(#band)"><image href="' + o.body + '" x="0" y="-10" width="1000" height="911" preserveAspectRatio="none"/><path d="' + band + '" fill="url(#fold)"/></g>' +
+      '<path d="M46 200Q500 162 954 200" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="9 6"/>' +
+      '<image href="' + by(conf().buttons, st.button).img + '" x="' + (446 + r(6, 16)) + '" y="' + (242 + r(2, 8)) + '" width="96" height="96" filter="url(#hw)"/>' +
+      '<image href="' + by(conf().tags, st.tag).img + '" x="' + (380 + tx) + '" y="' + (py - 38).toFixed(1) + '" width="256" height="76" transform="' + tilt + ' rotate(' + (r(9, 2) - 1) + ' ' + (508 + tx) + ' ' + py.toFixed(1) + ')" filter="url(#hw)"/></svg>';
+  }
+  var shown = {};
+  function draw() {
+    var o = outer(), s = strap(), m = model(), html;
+    // primo passaggio: la foto vera della borsa; l'anteprima arriva con i tessuti
+    var first = hasInside() && st.step === 'modello';
+    if (first) html = '<img src="' + esc(real(m).images[0]) + '" alt="' + esc(m.name + ', ' + o.name) + '">';
+    else if (hasInside()) html = st.view === 'in' ? (st.example ? above(o, s, lining()) : photo(lining())) : st.view === 'pocket' ? pocketView(o, lining(), st.pocket) : outside(o, s);
+    else html = '<img src="' + esc(o.photo[s.id]) + '" alt="Anteprima ' + esc(m.name) + ', ' + esc(o.name) + '">';
+    var box = $('cfg-bag');
+    if (shown.html !== html) {
+      box.innerHTML = html;
+      // solo una dissolvenza leggera quando l'immagine cambia davvero
+      if (shown.html && box.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) box.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      shown = { html: html };
+    }
+    // di base la foto vera; "Esempio" mostra la fodera dentro la borsa aperta
+    var peek = $('cfg-peek'), inPhoto = hasInside() && st.view === 'in' && !st.example;
+    peek.hidden = !hasInside() || st.view !== 'in';
+    $('cfg-stage').classList.toggle('photo', inPhoto);
+    if (!peek.hidden) { peek.firstElementChild.src = st.example ? lining().thumb : lining().dentro; peek.lastElementChild.textContent = st.example ? 'Foto vera' : 'Esempio'; peek.classList.toggle('is-photo', st.example); }
+    $('cfg-stage').classList.toggle('real', first);
+    $('cfg-view').hidden = !hasInside() || first;
+    $('cfg-view').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); b.setAttribute('aria-pressed', b.dataset.view === st.view); });
+    $('cfg-note').hidden = !hasInside() || first || st.view !== 'pocket';
+    $('cfg-label').innerHTML = '<small>' + esc(m.name) + '</small>' + esc(o.name) + '<span>' + (hasInside() ? 'Fodera ' + esc(lining().name.toLowerCase()) : 'Stesso tessuto anche dentro') + '</span>';
+    $('cfg-price').textContent = '€ ' + m.price;
+    if (window.tint) window.tint(o.color);
   }
 
   /* ---------- pannelli ---------- */
-  function chip(x, a, k, on) {
-    return '<button class="chip' + (on ? ' on' : '') + '" data-a="' + a + '"' + (k ? ' data-k="' + k + '"' : '') +
-      ' data-v="' + x.id + '">' + (x.c ? '<i style="background:' + x.c + '"></i>' : '') + x.n + '</button>';
+  function swatch(x, a, on) {
+    return '<button class="sw' + (on ? ' on' : '') + '" data-a="' + a + '" data-v="' + x.id + '" aria-pressed="' + on + '"><i style="' +
+      (x.thumb ? 'background-image:url(' + x.thumb + ')' : 'background:' + x.color) + '"></i><span>' + esc(x.name) + '</span></button>';
   }
-  function row(label, k, list, curId, kk) {
-    return '<div class="cfg-row rise" style="--k:' + kk + '"><h4>' + label + '</h4><div class="cfg-chips">' +
-      list.map(function (x) { return chip(x, 'opt', k, curId === x.id); }).join('') + '</div></div>';
-  }
-
-  function s0() {
-    return '<div class="cfg-models">' + P.map(function (m, i) {
-      var d = defaults(m.slug);
-      return '<button class="cfg-model rise' + (st.model === m.slug ? ' on' : '') + '" style="--k:' + i + ';' + css(V(st.color, d, 'auto')) +
-        '" data-a="model" data-v="' + m.slug + '" data-tex="' + texOf(st.fam, st.color) + '" data-closure="' + closureOf(m.slug) +
-        '"><span class="cfg-mini">' + bag(m.slug, 'm' + i) + '</span><strong>' + esc(m.name) + '</strong><small>' +
-        esc(m.type) + ' · € ' + m.price + '</small></button>';
-    }).join('') + '</div>';
-  }
-
-  function matchHtml() {
-    var t = matchTile(st.fam, st.color);
-    if (t) {
-      return '<div class="cfg-match" id="cfg-match"><span class="cfg-match-img">' +
-        (t.img ? '<img src="' + esc(t.img) + '" alt="" onerror="this.remove()">' : '') +
-        '</span><div><strong>' + esc(t.name) + '</strong><small>' + esc(famName(st.fam)) + ' · ' +
-        (t.stock > 0 ? (t.stock <= 2 ? 'Ultimi ' + t.stock + ' pezzi' : 'Pronta in bottega') : 'Su ordinazione') +
-        '</small></div></div>';
+  var grid = function (list, a, id) { return '<div class="sws">' + list.map(function (x) { return swatch(x, a, x.id === id); }).join('') + '</div>'; };
+  var panels = {
+    modello: function () {
+      return '<div class="cfg-models">' + P.map(function (m) {
+        var v = m.variants[m.slug === 'pochette' ? 2 : 0];
+        return '<button class="cfg-model' + (st.model === m.slug ? ' on' : '') + '" data-a="model" data-v="' + m.slug + '" aria-pressed="' + (st.model === m.slug) + '"><img src="' + v.card + '" alt=""><strong>' + esc(m.name) + '</strong><small>' + esc(m.type) + ' · € ' + m.price + '</small></button>';
+      }).join('') + '</div><p class="cfg-hint">Scegli la forma, poi le stoffe: sono tutti tessuti veri, fotografati da vicino.</p>';
+    },
+    tessuto: function () {
+      var c = conf(), list = c.outer.filter(function (o) { return st.group === 'tutti' || o.group === st.group; });
+      return (c.groups.length ? '<div class="cfg-fams">' + c.groups.map(function (g) { return '<button class="fam' + (st.group === g[0] ? ' on' : '') + '" data-a="group" data-v="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div>' : '') + grid(list, 'outer', st.outer);
+    },
+    interno: function () {
+      return '<h3 class="cfg-h">Fodera</h3>' + grid(conf().linings, 'lining', st.lining) +
+        '<h3 class="cfg-h">Tasca interna</h3>' + grid([{ id: 'fodera', name: 'Come la fodera', thumb: lining().thumb }, { id: 'esterno', name: 'Come l’esterno', thumb: outer().thumb }], 'pocket', st.pocket);
+    },
+    tracolla: function () { return '<h3 class="cfg-h">' + (hasInside() ? 'Tracolla' : 'Manici') + '</h3>' + grid(conf().straps, 'strap', st.strap); },
+    dettagli: function () {
+      var row = function (list, a, id, tip) {
+        return '<div class="hws hws-' + a + '">' + list.map(function (x) {
+          return '<button class="hw' + (x.id === id ? ' on' : '') + '" data-a="' + a + '" data-v="' + x.id + '" aria-pressed="' + (x.id === id) + '"><img src="' + x.img + '" alt=""><span>' + esc(x.name) + '</span>' + (x.id === tip ? '<em>Consigliato</em>' : '') + '</button>';
+        }).join('') + '</div>';
+      };
+      return '<p class="cfg-hint">Li abbiamo già abbinati noi alla tua fodera. Se ti piacciono così, vai avanti.</p><h3 class="cfg-h">Bottone</h3>' + row(conf().buttons, 'button', st.button, lining().button) +
+        '<h3 class="cfg-h">Targhetta</h3>' + row(conf().tags, 'tag', st.tag, lining().tag).replace('Consigliato', 'Consigliata');
+    },
+    richiesta: function () {
+      var f = function (n) { return esc(st.form[n]); };
+      return '<div class="cfg-sumchips">' + rows().map(function (r) { return '<span><small>' + esc(r[0]) + '</small>' + esc(r[1]) + '</span>'; }).join('') + '</div>' + ready() +
+        '<h3 class="cfg-h">Oppure fattela cucire così</h3><form id="cfg-form" class="cfg-form" novalidate>' +
+        '<label>Nome<input name="name" required autocomplete="name" value="' + f('name') + '"></label>' +
+        '<label>Email<input name="email" type="email" required autocomplete="email" value="' + f('email') + '"></label>' +
+        '<label>Telefono<input name="phone" type="tel" autocomplete="tel" placeholder="facoltativo" value="' + f('phone') + '"></label>' +
+        '<label>Entro quando<input name="when" placeholder="facoltativo" value="' + f('when') + '"></label>' +
+        '<label class="wide">Note<textarea name="note" rows="2" placeholder="Un’occasione, una richiesta particolare…">' + f('note') + '</textarea></label></form>';
     }
-    return '<div class="cfg-match none" id="cfg-match"><span class="cfg-match-img" style="background:' + esc(st.color) + '"></span>' +
-      '<div><strong>' + esc(colorName(st.color)) + ' · ' + esc(famName(st.fam)) + '</strong><small>Su richiesta, cucita per te</small></div></div>';
+  };
+
+  /* ---------- borse già pronte ---------- */
+  function ready() {
+    var m = model(), o = outer(), made = m.variants.filter(function (v) { return v.stock > 0; });
+    if (!made.length) return '';
+    var same = made.filter(function (v) { return v.fabricId === st.outer; });
+    var groupOf = function (v) { var x = by(conf().outer, v.fabricId); return x && x.group; };
+    var near = made.filter(function (v) { return v.fabricId !== st.outer && groupOf(v) === o.group; })
+      .sort(function (a, b) { return (b.lining === st.lining) - (a.lining === st.lining); }).slice(0, Math.max(0, 4 - same.length));
+    var card = function (v) {
+      var exact = v.fabricId === st.outer && v.lining === st.lining && v.strap === st.strap;
+      return '<div class="ready' + (exact ? ' exact' : '') + '"><a href="/borse/' + m.slug + '/?v=' + v.id + '"><img src="' + v.card + '" alt="' + esc(v.name) + '" loading="lazy"></a><div><strong>' + esc(v.name) + '</strong><small>' +
+        (v.liningName ? 'Fodera ' + esc(v.liningName.toLowerCase()) : esc(v.fabric)) + (exact ? ' · proprio la tua!' : '') + '</small><button class="cfg-link" data-a="add" data-v="' + v.id + '">Prendi questa · € ' + (v.price || m.price) + '</button></div></div>';
+    };
+    return '<h3 class="cfg-h">Già pronte in questo tessuto</h3><div class="readies">' + same.map(card).join('') + '</div>' +
+      (near.length ? '<h3 class="cfg-h">Pronte e simili</h3><div class="readies">' + near.map(card).join('') + '</div>' : '');
   }
 
-  function s1() {
-    var dots = COLORS.map(function (c, i) {
-      return '<button class="cfg-color rise" style="--k:' + i + '" data-a="color" data-v="' + c.c + '" title="' + esc(c.n) +
-        '" aria-label="' + esc(c.n) + '"><i style="background:' + c.c + '"></i></button>';
-    }).join('');
-    var fams = FAMS.map(function (f) { return chip({ id: f[0], n: f[1] }, 'fam', '', st.fam === f[0]); }).join('');
-    return '<div class="cfg-pick">' +
-        '<p class="cfg-step rise"><b>1</b> Il colore</p>' +
-        '<div class="cfg-colors rise" style="--k:1">' + dots +
-          '<label class="cfg-color pick" title="Colore su misura"><i></i><input type="color" id="cfg-color" value="' + esc(st.color) + '"></label>' +
-        '</div>' +
-        '<p class="cfg-cap" id="cfg-cap">' + esc(colorName(st.color)) + '</p>' +
-      '</div>' +
-      '<div class="cfg-pick">' +
-        '<p class="cfg-step rise" style="--k:2"><b>2</b> Il tessuto</p>' +
-        '<div class="cfg-chips rise" style="--k:3">' + fams + '</div>' +
-      '</div>' + matchHtml();
-  }
-
-  function monoInner() {
-    return '<div class="cfg-chips">' + chip({ id: 'off', n: 'Nessuno' }, 'monoOn', '', !st.monoOn) +
-      chip({ id: 'on', n: 'Iniziali' }, 'monoOn', '', st.monoOn) + '</div>' +
-      (st.monoOn ? '<div class="cfg-chips sub"><input class="cfg-mono" id="cfg-mono" maxlength="3" placeholder="ABC" value="' +
-        esc(st.mono) + '" autocomplete="off">' + MONOC.map(function (x) { return chip(x, 'monoC', '', st.monoC === x.id); }).join('') + '</div>' : '');
-  }
-  function s2() {
-    var mare = st.model === 'mare', o = st.opts;
-    return row(mare ? 'Manici' : 'Tracolla', 'strap', STRAP, o.strap, 0) +
-      row('Fodera', 'lining', LINING, o.lining, 1) +
-      row('Misura', 'size', SIZE, o.size, 2) +
-      '<div class="cfg-row rise" style="--k:3"><h4>Monogramma</h4><div id="cfg-monorow">' + monoInner() + '</div></div>';
-  }
+  /* ---------- richiesta ---------- */
   function rows() {
-    var m = model(), o = st.opts, mare = m.slug === 'mare';
-    return [
-      ['Modello', m.name + ' · ' + m.type],
-      ['Colore', colorName(st.color)],
-      ['Tessuto', famName(st.fam)],
-      [mare ? 'Manici' : 'Tracolla', pick(STRAP, o.strap).n],
-      ['Fodera', pick(LINING, o.lining).n],
-      ['Misura', pick(SIZE, o.size).n],
-      ['Monogramma', st.monoOn && st.mono ? st.mono + ' (' + pick(MONOC, st.monoC).n + ')' : '—']
-    ];
+    var r = [['Modello', model().name], ['Tessuto', outer().name]];
+    if (hasInside()) r.push(['Fodera', lining().name], ['Tasca', st.pocket === 'esterno' ? 'Come l’esterno' : 'Come la fodera']);
+    r.push([hasInside() ? 'Tracolla' : 'Manici', strap().name]);
+    if (hasInside()) r.push(['Bottone', by(conf().buttons, st.button).name], ['Targhetta', by(conf().tags, st.tag).name]);
+    return r;
   }
-  var fv = function (n) { return esc(st.form[n] || ''); };
-  function s3() {
-    var chips = rows().filter(function (r) { return r[1] !== '—'; })
-      .map(function (r) { return '<span>' + esc(r[1]) + '</span>'; }).join('');
-    return '<div class="cfg-sumchips rise">' + chips + '</div>' +
-      '<form id="cfg-form" class="cfg-form rise" style="--k:1" novalidate>' +
-      '<label>Nome<input name="name" required autocomplete="name" value="' + fv('name') + '"></label>' +
-      '<label>Email<input name="email" type="email" required autocomplete="email" value="' + fv('email') + '"></label>' +
-      '<label>Telefono<input name="phone" type="tel" placeholder="facoltativo" value="' + fv('phone') + '"></label>' +
-      '<label>Consegna entro<input name="when" placeholder="es. fine dicembre" value="' + fv('when') + '"></label>' +
-      '<label class="wide">Note<textarea name="note" rows="2" placeholder="Misure, occasione, tessuti che hai in mente…">' + fv('note') + '</textarea></label></form>';
-  }
-  function summaryText() {
-    var f = st.form;
-    return ['Ciao! Vorrei una borsa su misura creata dal configuratore.', '']
-      .concat(rows().map(function (r) { return r[0].toUpperCase() + ': ' + r[1]; }),
-      ['Prezzo indicativo: da € ' + price(), '', 'Nome: ' + (f.name || ''), 'Email: ' + (f.email || ''),
-       'Telefono: ' + (f.phone || '—'), 'Consegna entro: ' + (f.when || '—'), 'Note: ' + (f.note || '—')]).join('\n');
-  }
+  function mailto() { return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(st.mail.subj) + '&body=' + encodeURIComponent(st.mail.text); }
   function thanks() {
-    var mailto = EMAIL ? 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(st.mail.subj) + '&body=' + encodeURIComponent(st.mail.text) : '';
-    return '<div class="cfg-thanks"><svg class="cfg-ok" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg>' +
-      '<h3 class="rise" style="--k:6">Richiesta pronta</h3>' +
-      '<p class="rise" style="--k:7">' + (EMAIL ? 'Si è aperta la tua email: premi invia e ti scriviamo noi.' : 'Copia il riepilogo e mandacelo via email.') + '</p>' +
-      '<div class="cfg-actions rise" style="--k:8">' + (EMAIL ? '<a class="btn" href="' + mailto + '">Riapri email</a>' : '') +
-      '<button class="btn btn-ghost" data-a="copy">Copia riepilogo</button></div>' +
-      '<button class="cfg-link rise" style="--k:9" data-a="again">Configura un\u2019altra borsa</button></div>';
+    return '<div class="cfg-thanks"><svg class="cfg-ok" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg><h3>Richiesta pronta</h3>' +
+      '<p>Si è aperta la tua email: premi invia e Roberta ti risponde.</p><div class="cfg-actions"><a class="btn" href="' + esc(mailto()) + '">Riapri email</a><button class="btn btn-ghost" data-a="copy">Copia riepilogo</button></div>' +
+      '<button class="cfg-link" data-a="again">Crea un’altra borsa</button></div>' + ready();
+  }
+  function send() {
+    var form = $('cfg-form'); if (!form.reportValidity()) return;
+    var f = st.form;
+    st.mail = { subj: 'Richiesta borsa su misura: ' + model().name + ', ' + outer().name,
+      text: ['Ciao Roberta! Vorrei una borsa cucita così:', ''].concat(rows().map(function (r) { return r[0] + ': ' + r[1]; }),
+        ['Prezzo sul sito: € ' + model().price, '', 'Nome: ' + f.name, 'Email: ' + f.email, 'Telefono: ' + (f.phone || '-'), 'Entro quando: ' + (f.when || '-'), 'Note: ' + (f.note || '-')]).join('\n') };
+    st.sent = true; render(true); location.href = mailto();
   }
 
   /* ---------- render / navigazione ---------- */
-  var tabsEl = $('cfg-tabs');
-  tabsEl.innerHTML = STEPS.map(function (n, i) { return '<button data-tab="' + i + '">' + n + '</button>'; }).join('');
-  function chrome() {
-    tabsEl.style.setProperty('--i', st.tab);
-    [].forEach.call(tabsEl.children, function (b, i) { b.classList.toggle('on', i === st.tab); });
-    $('cfg-prev').disabled = st.tab === 0;
-    $('cfg-next').textContent = st.tab === 3 ? 'Invia richiesta' : 'Avanti';
-  }
-  function setColorOn() {
-    var pal = false;
-    root.querySelectorAll('.cfg-color[data-v]').forEach(function (x) {
-      var on = x.dataset.v === st.color; if (on) pal = true;
-      x.classList.toggle('on', on);
-    });
-    var cust = root.querySelector('.cfg-color.pick'); if (cust) cust.classList.toggle('on', !pal);
-    var cap = $('cfg-cap'); if (cap) cap.textContent = colorName(st.color);
-  }
-  function updateMatch() { var el = $('cfg-match'); if (el) el.outerHTML = matchHtml(); }
-  function render() {
-    var el = $('cfg-body'); el.innerHTML = st.sent ? thanks() : [s0, s1, s2, s3][st.tab]();
-    el.scrollTop = 0; tabsEl.hidden = $('cfg-foot').hidden = st.sent; chrome();
-    if (!st.sent && st.tab === 1) setColorOn();
-  }
-  function go(n) { if (n === st.tab) return; st.seen[st.tab] = true; st.tab = n; st.peek = st.peekModel = null; render(); paint(); }
-  function send() {
-    var f = $('cfg-form'); if (!f.checkValidity()) { f.reportValidity(); return; }
-    st.mail = { subj: 'Richiesta borsa su misura – ' + model().name + ', ' + colorName(st.color) + ' in ' + famName(st.fam), text: summaryText() };
-    if (EMAIL) location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(st.mail.subj) + '&body=' + encodeURIComponent(st.mail.text);
-    st.sent = true; render();
-  }
-  function setOn(group, sel, v) { group.querySelectorAll(sel).forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
-
-  /* ---------- eventi ---------- */
-  root.addEventListener('click', function (e) {
-    var tb = e.target.closest('[data-tab]'); if (tb) { go(+tb.dataset.tab); return; }
-    var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, v = b.dataset.v;
-    if (a === 'prev') { if (st.tab > 0) go(st.tab - 1); }
-    else if (a === 'next') { if (st.tab === 3) send(); else go(st.tab + 1); }
-    else if (a === 'model') { if (st.model !== v) { st.model = v; st.opts = defaults(v); } st.peekModel = null; setOn(root, '.cfg-model', v); paint(); }
-    else if (a === 'color') { st.color = v; setColorOn(); updateMatch(); paint(); }
-    else if (a === 'fam') { st.fam = v; setOn(b.parentNode, '.chip', v); updateMatch(); paint(); }
-    else if (a === 'opt') { st.opts[b.dataset.k] = v; setOn(b.parentNode, '.chip', v); paint(); }
-    else if (a === 'monoOn') { st.monoOn = v === 'on'; $('cfg-monorow').innerHTML = monoInner(); paint(); var i = $('cfg-mono'); if (i) i.focus({ preventScroll: true }); }
-    else if (a === 'monoC') { st.monoC = v; setOn(b.parentNode, '.chip', v); paint(); }
-    else if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(st.mail.text) : Promise.reject()).then(function () { b.textContent = 'Copiato ✓'; }, function () { b.textContent = 'Copia a mano'; }); }
-    else if (a === 'again') { st.sent = false; st.tab = 0; st.seen = {}; st.opts = defaults(st.model); st.monoOn = false; st.mono = ''; st.form = {}; render(); paint(); }
-  });
-  root.addEventListener('input', function (e) {
-    var t = e.target;
-    if (t.id === 'cfg-mono') { st.mono = t.value.toUpperCase().replace(/[^A-Z]/g, ''); t.value = st.mono; paint(); }
-    else if (t.id === 'cfg-color') { st.color = t.value; setColorOn(); updateMatch(); paint(); }
-    else if (t.closest('#cfg-form')) st.form[t.name] = t.value;
-  });
-  root.addEventListener('mouseover', function (e) {
-    var col = e.target.closest('.cfg-color[data-v]');
-    var fam = e.target.closest('.chip[data-a="fam"]');
-    var mod = e.target.closest('.cfg-model');
-    var pk = col ? { c: col.dataset.v, fam: st.fam } : fam ? { c: st.color, fam: fam.dataset.v } : null;
-    var pm = mod ? mod.dataset.v : null;
-    var same = (!pk && !st.peek) || (pk && st.peek && pk.c === st.peek.c && pk.fam === st.peek.fam);
-    if (!same || pm !== st.peekModel) { st.peek = pk; st.peekModel = pm; paint(); }
-  });
-  root.addEventListener('mouseleave', function () { if (st.peek || st.peekModel) { st.peek = st.peekModel = null; paint(); } });
-
-  /* ---------- avvio (/?m=sera&v=sera-velluto-rosa#crea) ---------- */
-  var q = new URLSearchParams(location.search), qm = q.get('m'), qv = q.get('v');
-  if (P.some(function (p) { return p.slug === qm; })) { st.model = qm; st.opts = defaults(qm); st.tab = 1; }
-  var qt = TILES.find(function (t) { return t.id === qv; });
-  if (qt) { st.fam = qt.fam; st.color = qt.c; st.tab = 1; }
-  if (qm || qv) setTimeout(function () { 
-    if (window.lenis) {
-      window.lenis.scrollTo($('crea'), { offset: -90 });
-    } else {
-      $('crea').scrollIntoView({ behavior: 'smooth' }); 
+  function render(top) {
+    var el = $('cfg-body'), y = el.scrollTop, all = steps(), i = stepIndex();
+    el.innerHTML = st.sent ? thanks() : panels[st.step](); el.scrollTop = top ? 0 : y;
+    $('cfg-tabs').hidden = $('cfg-foot').hidden = st.sent;
+    var tabs = $('cfg-tabs'), sig = all.join();
+    if (tabs.dataset.sig !== sig) {
+      tabs.dataset.sig = sig; tabs.style.setProperty('--n', all.length);
+      tabs.innerHTML = all.map(function (s) { return '<button data-step="' + s[0] + '"><i></i>' + s[1] + '</button>'; }).join('');
     }
-  }, 350);
-  render(); paint();
-})();
-
-// ===== MEGA LOGO MOUSE PARALLAX =====
-(function() {
-  const parallaxEl = document.querySelector('.mega-logo-parallax');
-  // Only run on devices with a mouse/trackpad
-  if (parallaxEl && window.matchMedia('(pointer: fine)').matches) {
-    let rafId;
-    document.addEventListener('mousemove', (e) => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        // Calculate mouse position relative to screen center
-        const x = (e.clientX / window.innerWidth - 0.5) * -22; 
-        const y = (e.clientY / window.innerHeight - 0.5) * -22;
-        parallaxEl.style.transform = `translate(${x}px, ${y}px)`;
-      });
-    });
+    tabs.style.setProperty('--i', i);
+    [].forEach.call(tabs.children, function (b, k) { b.className = k === i ? 'on' : k < i ? 'done' : ''; if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    $('cfg-prev').disabled = i === 0; $('cfg-next').textContent = st.step === 'richiesta' ? 'Invia richiesta' : 'Avanti';
   }
+  function go(step) { st.step = step; st.view = step === 'interno' ? 'in' : step === 'dettagli' ? 'pocket' : 'out'; st.example = false; render(true); draw();
+    // on phones the page itself scrolls: bring the new step back into view
+    var y = root.getBoundingClientRect().top;
+    if (y < 0) window.scrollBy({ top: y, behavior: 'instant' });
+  }
+  var set = {
+    model: function (v) { if (v !== st.model) setModel(v); }, group: function (v) { st.group = v; },
+    outer: function (v) { setOuter(v); st.view = 'out'; }, lining: function (v) { setLining(v); if (st.view === 'out') st.view = 'in'; },
+    pocket: function (v) { st.pocket = v; st.view = 'pocket'; }, strap: function (v) { st.strap = v; st.view = 'out'; },
+    button: function (v) { st.button = v; st.ownButton = true; st.view = 'pocket'; }, tag: function (v) { st.tag = v; st.ownTag = true; st.view = 'pocket'; }
+  };
+  root.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-step]'), w = e.target.closest('[data-view]'), b = e.target.closest('[data-a]');
+    if (s) return go(s.dataset.step);
+    if (w) { st.view = w.dataset.view; return draw(); }
+    if (!b) return;
+    var a = b.dataset.a, v = b.dataset.v, all = steps(), i = stepIndex();
+    if (set[a]) {
+      set[a](v); draw();
+      // scelta di un tessuto: aggiorna solo l'evidenziazione, così l'anello si anima
+      if (a === 'model' || a === 'group') render();
+      else {
+        root.querySelectorAll('[data-a="' + a + '"]').forEach(function (x) { var on = x.dataset.v === v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        var pt = a === 'lining' && root.querySelector('[data-a="pocket"][data-v="fodera"] i'); if (pt) pt.style.backgroundImage = 'url(' + lining().thumb + ')';
+      }
+      // il ridisegno perde il fuoco: lo si rimette solo a chi usa la tastiera
+      var f = root.querySelector('[data-a="' + a + '"][data-v="' + v + '"]'); if (f && f !== b && e.detail === 0) f.focus({ preventScroll: true });
+    }
+    else if (a === 'peek') { st.example = !st.example; draw(); }
+    else if (a === 'prev') { if (i > 0) go(all[i - 1][0]); }
+    else if (a === 'next') { if (st.step === 'richiesta') send(); else go(all[i + 1][0]); }
+    else if (a === 'add') {
+      window.Cart.addById(v);
+    }
+    else if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(st.mail.text) : Promise.reject()).then(function () { b.textContent = 'Copiato ✓'; }, function () { b.textContent = 'Non riuscito'; }); }
+    else if (a === 'again') { st.sent = false; go('modello'); }
+  });
+  root.addEventListener('input', function (e) { if (e.target.closest('#cfg-form')) st.form[e.target.name] = e.target.value; });
+  root.addEventListener('submit', function (e) { e.preventDefault(); send(); });
+
+  /* ---------- avvio (/?v=pochette-518#crea) ---------- */
+  setModel(st.model);
+  var qv = new URLSearchParams(location.search).get('v');
+  P.forEach(function (m) {
+    var v = by(m.variants, qv); if (!v) return;
+    setModel(m.slug); setOuter(v.fabricId); st.strap = v.strap; if (v.lining) setLining(v.lining); st.step = 'tessuto';
+  });
+  render(true); draw();
 })();
 
 // ===== CUSTOM JS CURSOR =====
@@ -554,11 +463,9 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   }
   animateCursor();
 
-  // Add hover states
-  const hoverElements = document.querySelectorAll('a, button, .card, .dot, .cfg-color, .cfg-model');
-  hoverElements.forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+  // Delegated, so it also works on content the configurator re-renders
+  document.addEventListener('mouseover', (e) => {
+    document.body.classList.toggle('cursor-hover', !!e.target.closest('a, button'));
   });
 })();
 
