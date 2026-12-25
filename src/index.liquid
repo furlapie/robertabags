@@ -45,10 +45,10 @@ layout: base.liquid
   <h2 class="section-title">La collezione</h2>
   <p class="section-sub">Scegli da dove cominciare.</p>
   <div class="cats" id="cats">
-    {% for model in products %}{% assign first = model.variants[0] %}{% if model.slug == "pochette" %}{% assign first = model.variants[8] %}{% endif %}
+    {% for model in products %}{% assign made = 0 %}{% for v in model.variants %}{% if v.stock > 0 %}{% assign made = made | plus: 1 %}{% endif %}{% endfor %}{% assign first = model.variants[0] %}{% if model.slug == "pochette" %}{% assign first = model.variants[8] %}{% endif %}
     <button class="cat" data-cat="{{ model.slug }}" aria-pressed="false" aria-controls="grid">
       <img src="{{ first.images[0] }}" alt="" loading="lazy">
-      <span class="cat-text"><strong>{{ model.name }}</strong><span>{% if first.stock > 0 %}{{ model.variants.size }} già pronte, altre su ordinazione{% else %}{{ model.variants.size }} fantasie, su ordinazione{% endif %} · € {{ model.price }}</span></span>
+      <span class="cat-text"><strong>{{ model.name }}</strong><span>{% if made > 0 %}{{ made }} già pront{% if made == 1 %}a{% else %}e{% endif %}, altre su ordinazione{% else %}{{ model.variants.size }} fantasie, su ordinazione{% endif %} · € {{ model.price }}</span></span>
     </button>
     {% endfor %}
   </div>

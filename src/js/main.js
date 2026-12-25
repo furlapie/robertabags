@@ -1,26 +1,52 @@
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' });
 
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
 (function () {
-  var KEY = 'robi-cart';
-  var eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var KEY = 'robi-cart', opener;
+  var eur = function (n) { return '€ ' + n; };
+
+  // un articolo del carrello con i dati attuali del catalogo
+  function lookup(id) {
+    var found = null;
+    (window.PRODUCTS || []).forEach(function (m) { m.variants.forEach(function (v) {
+      if (v.id === id) found = { id: v.id, name: m.name, variant: v.name, price: v.price || m.price, max: v.stock || 5, img: v.card, url: '/borse/' + m.slug + '/?v=' + v.id };
+    }); });
+    return found;
+  }
 
   var Cart = {
-    items: function () { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } },
-    save: function (items) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} Cart.render(); },
-    add: function (item) {
-      var items = Cart.items(), f = items.find(function (x) { return x.id === item.id; });
-      if (f) f.qty = Math.min(f.qty + 1, item.max); else items.push(Object.assign({}, item, { qty: 1 }));
+    // si salvano id e quantità: nome, prezzo e disponibilità vengono sempre dal catalogo
+    items: function () {
+      var saved; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+      return (Array.isArray(saved) ? saved : []).map(function (x) {
+        var item = x && lookup(x.id);
+        return item && Object.assign(item, { qty: Math.max(1, Math.min(Number(x.qty) || 1, item.max)) });
+      }).filter(Boolean);
+    },
+    save: function (items) { try { localStorage.setItem(KEY, JSON.stringify(items.map(function (x) { return { id: x.id, qty: x.qty }; }))); } catch (e) {} Cart.render(); },
+    add: function (id) {
+      var items = Cart.items(), f = items.find(function (x) { return x.id === id; }), item = f || lookup(id);
+      if (!item) return;
+      if (f) f.qty = Math.min(f.qty + 1, f.max); else items.push(Object.assign(item, { qty: 1 }));
       Cart.save(items); Cart.open();
     },
-    setQty: function (id, q) {
-      var items = Cart.items().map(function (x) { if (x.id === id) x.qty = Math.max(1, Math.min(q, x.max)); return x; });
-      Cart.save(items);
+    step: function (id, n) {
+      Cart.save(Cart.items().map(function (x) { if (x.id === id) x.qty = Math.max(1, Math.min(x.qty + n, x.max)); return x; }));
     },
     remove: function (id) { Cart.save(Cart.items().filter(function (x) { return x.id !== id; })); },
-    open: function () { var d = document.getElementById('drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); },
-    close: function () { var d = document.getElementById('drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); },
+    open: function () {
+      var d = document.getElementById('drawer'); if (d.classList.contains('open')) return;
+      opener = document.activeElement;
+      d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+      d.querySelector('.drawer-close').focus({ preventScroll: true });
+    },
+    close: function () {
+      var d = document.getElementById('drawer'); if (!d.classList.contains('open')) return;
+      document.activeElement.blur(); if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      d.classList.remove('open'); d.setAttribute('aria-hidden', 'true');
+    },
     // borse simili a quelle nel carrello, tra gli articoli e il subtotale
     more: function (items) {
       var box = document.getElementById('drawer-more'), all = [];
@@ -34,21 +60,15 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       box.hidden = !mine.length || !list.length;
       if (box.hidden) { box.innerHTML = ''; return; }
       box.innerHTML = '<h3>Altre borse simili</h3><div class="more-row" data-lenis-prevent>' + list.map(function (o) {
-        return '<div class="more"><a href="/borse/' + o.m.slug + '/?v=' + esc(o.v.id) + '"><img src="' + esc(o.v.card) + '" alt="' + esc(o.m.name + ', ' + o.v.name) + '"><span>' + esc(o.v.name) + '</span></a><button data-more="' + esc(o.v.id) + '" aria-label="Aggiungi ' + esc(o.v.name) + ' al carrello">+ € ' + (o.v.price || o.m.price) + '</button></div>';
+        return '<div class="more"><a href="/borse/' + o.m.slug + '/?v=' + esc(o.v.id) + '"><img src="' + esc(o.v.card) + '" alt="' + esc(o.m.name + ', ' + o.v.name) + '"><span>' + esc(o.v.name) + '</span></a><button data-more="' + esc(o.v.id) + '" aria-label="Aggiungi ' + esc(o.v.name) + ' al carrello">+ ' + eur(o.v.price || o.m.price) + '</button></div>';
       }).join('') + '</div>';
-    },
-    addById: function (id) {
-      (window.PRODUCTS || []).forEach(function (m) { m.variants.forEach(function (v) {
-        if (v.id === id) Cart.add({ id: v.id, name: m.name, variant: v.name, price: v.price || m.price, max: v.stock || 5, img: v.card, url: '/borse/' + m.slug + '/?v=' + v.id });
-      }); });
     },
     render: function () {
       var items = Cart.items(), body = document.getElementById('drawer-body');
       var count = items.reduce(function (n, x) { return n + x.qty; }, 0);
       var total = items.reduce(function (n, x) { return n + x.qty * x.price; }, 0);
       document.getElementById('cart-count').textContent = count;
-      document.getElementById('drawer').classList.toggle('is-empty', !items.length);
-      document.getElementById('drawer-total').textContent = eur.format(total);
+      document.getElementById('drawer-total').textContent = eur(total);
       document.getElementById('checkout-btn').disabled = !items.length;
       Cart.more(items);
       if (!items.length) { body.innerHTML = '<p class="empty">Il tuo carrello è vuoto.</p>'; return; }
@@ -57,7 +77,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
           '<a class="line-img" href="' + esc(x.url) + '"><img src="' + esc(x.img) + '" alt="" onerror="this.remove()"></a>' +
           '<div><h4>' + esc(x.name) + '</h4><small>' + esc(x.variant) + '</small>' +
           (x.max > 1 ? '<div class="qty"><button data-dec="' + esc(x.id) + '" aria-label="Togli uno"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + x.qty + '</span><button data-inc="' + esc(x.id) + '" aria-label="Aggiungi uno"' + (x.qty >= x.max ? ' disabled' : '') + '>+</button></div>' : '<div class="qty">Pezzo unico</div>') + '</div>' +
-          '<div class="line-right"><div>' + eur.format(x.price * x.qty) + '</div><button class="line-remove" data-rm="' + esc(x.id) + '">Rimuovi</button></div></div>';
+          '<div class="line-right"><div>' + eur(x.price * x.qty) + '</div><button class="line-remove" data-rm="' + esc(x.id) + '">Rimuovi</button></div></div>';
       }).join('');
     }
   };
@@ -68,7 +88,9 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     if (x) { root.style.setProperty('--hov', x); root.classList.add('tint'); }
     else root.classList.remove('tint');
   }
-  window.tint = tint;
+  // colore di base della pagina: torna quando il puntatore lascia una borsa della collezione
+  function setTint(c) { baseColor = c; tint(null); }
+  window.setTint = setTint;
 
   function initProduct() {
     var m = window.MODEL, q = new URLSearchParams(location.search).get('v');
@@ -80,7 +102,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
 
     function show() {
       var v = state.v;
-      baseColor = v.swatch; tint(null);
+      setTint(v.swatch);
       var src = v.images[state.i] || '';
       if (img.getAttribute('src') !== src) {
         img.src = src;
@@ -89,7 +111,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       img.style.display = ''; img.onerror = function () { img.style.display = 'none'; };
       $('pdp-variant-name').textContent = v.name;
       $('pdp-fabric').textContent = v.liningName ? '· fodera ' + v.liningName.toLowerCase() : '· ' + v.fabric.toLowerCase();
-      $('pdp-price').textContent = '€ ' + price(v);
+      $('pdp-price').textContent = eur(price(v));
       $('pdp-stock').textContent = v.stock > 0 ? 'Pezzo unico, già pronto' : 'Su ordinazione, cucita per te';
       $('pdp-custom').href = '/?v=' + v.id + '#crea';
       thumbs.innerHTML = '';
@@ -109,9 +131,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       sw.appendChild(b);
     });
 
-    add.addEventListener('click', function () {
-      Cart.addById(state.v.id);
-    });
+    add.addEventListener('click', function () { Cart.add(state.v.id); });
     show();
   }
 
@@ -122,13 +142,21 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     if (t.closest('#bag-btn')) return Cart.open();
     if (t.closest('[data-close]')) return Cart.close();
     var inc = t.closest('[data-inc]'), dec = t.closest('[data-dec]'), rm = t.closest('[data-rm]');
-    var find = function (id) { return Cart.items().find(function (x) { return x.id === id; }); };
-    if (inc) Cart.setQty(inc.dataset.inc, find(inc.dataset.inc).qty + 1);
-    if (dec) Cart.setQty(dec.dataset.dec, find(dec.dataset.dec).qty - 1);
+    if (inc) Cart.step(inc.dataset.inc, 1);
+    if (dec) Cart.step(dec.dataset.dec, -1);
     if (rm) Cart.remove(rm.dataset.rm);
-    var more = t.closest('[data-more]'); if (more) Cart.addById(more.dataset.more);
+    var more = t.closest('[data-more]'); if (more) Cart.add(more.dataset.more);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') Cart.close(); });
+  // carrello modificato in un'altra scheda
+  window.addEventListener('storage', function (e) { if (e.key === KEY) Cart.render(); });
+  // i link del menu verso la stessa pagina scorrono senza ricaricarla, così la borsa creata non si perde
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="/#"]');
+    if (!a || location.pathname !== '/' || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var target = document.getElementById(a.hash.slice(1));
+    if (target) { e.preventDefault(); target.scrollIntoView(); }
+  });
 
   document.addEventListener('DOMContentLoaded', function () {
     Cart.render();
@@ -150,9 +178,13 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       }, grid.hidden ? 0 : 200);
     }
     if (cats) {
-      cats.addEventListener('click', function (e) { var b = e.target.closest('.cat'); if (b && !b.classList.contains('on')) pickCat(b.dataset.cat); });
+      cats.addEventListener('click', function (e) { var b = e.target.closest('.cat'); if (!b || b.classList.contains('on')) return;
+        pickCat(b.dataset.cat);
+        // tornando indietro da una borsa si ritrova la stessa categoria
+        history.replaceState(null, '', '/?c=' + b.dataset.cat + '#collezione');
+      });
       var c0 = new URLSearchParams(location.search).get('c');
-      if (c0 && cats.querySelector('[data-cat="' + CSS.escape(c0) + '"]')) pickCat(c0);
+      if (c0 && cats.querySelector('[data-cat="' + CSS.escape(c0) + '"]')) { pickCat(c0); document.getElementById('collezione').scrollIntoView({ behavior: 'instant' }); }
     }
 
     // riflesso del vetro che segue il puntatore
@@ -167,8 +199,8 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     document.getElementById('checkout-btn').addEventListener('click', function () {
       var items = Cart.items(), total = items.reduce(function (n, x) { return n + x.qty * x.price; }, 0);
       var text = ['Ciao Roberta! Vorrei ordinare:', ''].concat(items.map(function (x) {
-        return '- ' + x.name + ', ' + x.variant + ' (cod. ' + x.id + ') x' + x.qty + ': € ' + x.price * x.qty;
-      }), ['', 'Subtotale: € ' + total + ' (spedizione esclusa)', '', 'Nome:', 'Indirizzo di spedizione:', 'Telefono:']).join('\n');
+        return '- ' + x.name + ', ' + x.variant + ' (cod. ' + x.id + ') x' + x.qty + ': ' + eur(x.price * x.qty);
+      }), ['', 'Subtotale: ' + eur(total) + ' (spedizione esclusa)', '', 'Nome:', 'Indirizzo di spedizione:', 'Telefono:']).join('\n');
       location.href = 'mailto:' + window.SHOP_EMAIL + '?subject=' + encodeURIComponent('Ordine dal sito Robi') + '&body=' + encodeURIComponent(text);
     });
   });
@@ -180,7 +212,6 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   if (!root || !window.PRODUCTS || !window.CONFIG) return;
   var P = window.PRODUCTS, C = window.CONFIG, EMAIL = window.SHOP_EMAIL || '';
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (list, id) { return list.find(function (x) { return x.id === id; }); };
 
   /* ---------- stato ---------- */
@@ -191,10 +222,12 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   var strap = function () { return by(conf().straps, st.strap); };
   var lining = function () { return by(conf().linings, st.lining); };
   var hasInside = function () { return conf().linings.length > 0; };
-  function setOuter(id) { var o = by(conf().outer, id); st.outer = o.id; st.strap = o.strap; if (hasInside()) setLining(o.lining); }
-  // bottone e targhetta seguono il consiglio finché non li scelgono loro
+  // fodera, tracolla, bottone e targhetta seguono il consiglio finché non li scelgono loro
+  function setOuter(id) { var o = by(conf().outer, id); st.outer = o.id; if (!st.ownStrap) st.strap = o.strap; if (hasInside() && !st.ownLining) setLining(o.lining); }
   function setLining(id) { st.lining = id; if (!st.ownButton) st.button = lining().button; if (!st.ownTag) st.tag = lining().tag; }
-  function setModel(slug) { st.model = slug; st.group = 'tutti'; st.pocket = 'fodera'; st.example = st.ownButton = st.ownTag = false; st.view = 'out'; setOuter(conf().outer[slug === 'pochette' ? 2 : 0].id); }
+  // tessuto con cui si apre ogni modello
+  var firstOuter = function (slug) { return C[slug].outer[slug === 'pochette' ? 2 : 0].id; };
+  function setModel(slug) { st.model = slug; st.group = 'tutti'; st.pocket = 'fodera'; st.example = st.ownLining = st.ownStrap = st.ownButton = st.ownTag = false; st.view = 'out'; setOuter(firstOuter(slug)); }
   function steps() {
     var s = [['modello', 'Modello'], ['tessuto', 'Tessuto']];
     if (hasInside()) s.push(['interno', 'Interno']);
@@ -206,15 +239,6 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   var stepIndex = function () { return steps().findIndex(function (s) { return s[0] === st.step; }); };
 
   /* ---------- la borsa: foto vere dei tessuti sulla sagoma della pochette ---------- */
-  var SHAPE = (function () {
-    var W = 900, H = 820, c = 130, l = [], r = [];
-    for (var y = 0; y <= H; y += 5) {
-      var x = 10 + 75 * Math.pow(y / H, 1.4), k = (y - (H - c)) / c;
-      if (k > 0) x += 95 * (1 - Math.sqrt(Math.max(0, 1 - k * k)));
-      l.push(x.toFixed(1) + ' ' + y); r.unshift((W - x).toFixed(1) + ' ' + y);
-    }
-    return 'M' + l.concat(r).join('L') + 'Z';
-  })();
   // contorni ricavati dalle foto vere: borsa aperta dall'alto e tasca interna
   var MOUTH = 'M59 396L65 379L73 363L82 347L91 332L102 317L114 304L126 290L139 277L152 264L165 251L179 239L192 227L205 215L219 203L233 192L246 181L260 170L274 160L289 149L303 139L318 130L333 121L348 112L364 103L380 95L396 88L413 80L430 74L447 68L464 62L481 57L499 53L517 49L535 46L552 44L570 43L588 43L605 45L623 48L640 53L656 58L673 65L689 73L705 82L720 91L735 101L750 111L765 121L779 132L793 143L807 155L820 167L833 179L846 192L857 205L869 219L880 233L890 248L900 263L910 278L918 294L926 310L933 326L939 343L944 360L949 377L952 395L955 412L956 430L956 448L955 466L953 484L949 502L943 519L936 536L927 551L918 567L907 581L896 594L884 607L871 619L858 630L844 641L830 652L815 662L800 672L785 681L769 691L754 700L738 709L722 719L706 728L690 737L674 746L658 754L641 761L625 768L608 774L591 779L574 782L557 785L539 786L522 787L504 786L486 784L469 781L451 777L434 773L417 768L400 762L383 756L366 749L350 742L334 735L318 726L302 718L287 709L272 699L257 689L242 679L228 668L214 657L200 645L186 633L173 621L160 608L148 596L135 582L123 569L112 555L100 541L89 527L79 512L70 497L62 481L57 465L53 449L53 431L55 413Z';
   var POCKET = 'M177 379Q500 366 858 372Q862 600 886 846Q540 836 185 833Q180 600 177 379Z';
@@ -227,14 +251,16 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
       '<image href="' + o.body + '" y="340" width="900" height="820" preserveAspectRatio="none"/>' + tab(44, -6) + tab(856, 6) + '</svg>';
   }
   function above(o, s, li) {
-    return '<svg viewBox="-60 -20 1120 920" role="img" aria-label="La pochette aperta, vista dall’alto"><defs><clipPath id="mouth"><path d="' + MOUTH + '"/></clipPath>' +
-      '<pattern id="rim" patternUnits="userSpaceOnUse" x="-90" y="-60" width="1200" height="1150"><image href="' + o.body + '" width="1200" height="1150" preserveAspectRatio="none"/></pattern></defs>' +
+    return '<svg viewBox="-60 -20 1120 920" role="img" aria-label="La pochette aperta, vista dall’alto"><defs><pattern id="rim" patternUnits="userSpaceOnUse" x="-90" y="-60" width="1200" height="1150"><image href="' + o.body + '" width="1200" height="1150" preserveAspectRatio="none"/></pattern></defs>' +
       '<path class="cfg-shadow" d="' + MOUTH + '" transform="translate(6 34)" stroke="#3c1428" stroke-width="30"/>' +
       ribbonPath('M66 408C-34 372 -34 486 62 470', 24, s) + ribbonPath('M944 398C1040 372 1040 500 944 480', 24, s) +
       '<g fill="none" stroke-linejoin="round"><path d="' + MOUTH + '" stroke="url(#rim)" stroke-width="42"/><path d="' + MOUTH + '" stroke="#000" stroke-opacity=".28" stroke-width="42"/><path d="' + MOUTH + '" stroke="url(#rim)" stroke-width="34"/></g>' +
       '<image href="' + li.dentro + '" width="1000" height="846"/><image href="/img/shop/view/dentro/bottoni-' + st.button + '.webp" width="1000" height="846"/></svg>';
   }
-  function real(m) { return m.variants.find(function (v) { return v.fabricId === st.outer; }) || m.variants[0]; }
+  function real(m, fabric) {
+    var same = m.variants.filter(function (v) { return v.fabricId === fabric; });
+    return same.find(function (v) { return v.lining === st.lining; }) || same[0] || m.variants[0];
+  }
   function photo(li) { return '<img class="cfg-photo" src="' + esc(li.img) + '" alt="Foto della fodera ' + esc(li.name) + '">'; }
   // la borsa rovesciata, come nelle foto vere: fascia del tessuto esterno, fodera, tasca, bottone e targhetta
   function pocketView(o, li, pocket) {
@@ -259,7 +285,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     var o = outer(), s = strap(), m = model(), html;
     // primo passaggio: la foto vera della borsa; l'anteprima arriva con i tessuti
     var first = hasInside() && st.step === 'modello';
-    if (first) html = '<img src="' + esc(real(m).images[0]) + '" alt="' + esc(m.name + ', ' + o.name) + '">';
+    if (first) html = '<img src="' + esc(real(m, st.outer).images[0]) + '" alt="' + esc(m.name + ', ' + o.name) + '">';
     else if (hasInside()) html = st.view === 'in' ? (st.example ? above(o, s, lining()) : photo(lining())) : st.view === 'pocket' ? pocketView(o, lining(), st.pocket) : outside(o, s);
     else html = '<img src="' + esc(o.photo[s.id]) + '" alt="Anteprima ' + esc(m.name) + ', ' + esc(o.name) + '">';
     var box = $('cfg-bag');
@@ -280,7 +306,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     $('cfg-note').hidden = !hasInside() || first || st.view !== 'pocket';
     $('cfg-label').innerHTML = '<small>' + esc(m.name) + '</small>' + esc(o.name) + '<span>' + (hasInside() ? 'Fodera ' + esc(lining().name.toLowerCase()) : 'Stesso tessuto anche dentro') + '</span>';
     $('cfg-price').textContent = '€ ' + m.price;
-    if (window.tint) window.tint(o.color);
+    window.setTint(o.color);
   }
 
   /* ---------- pannelli ---------- */
@@ -292,7 +318,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   var panels = {
     modello: function () {
       return '<div class="cfg-models">' + P.map(function (m) {
-        var v = m.variants[m.slug === 'pochette' ? 2 : 0];
+        var v = real(m, firstOuter(m.slug));
         return '<button class="cfg-model' + (st.model === m.slug ? ' on' : '') + '" data-a="model" data-v="' + m.slug + '" aria-pressed="' + (st.model === m.slug) + '"><img src="' + v.card + '" alt=""><strong>' + esc(m.name) + '</strong><small>' + esc(m.type) + ' · € ' + m.price + '</small></button>';
       }).join('') + '</div><p class="cfg-hint">Scegli la forma, poi le stoffe: sono tutti tessuti veri, fotografati da vicino.</p>';
     },
@@ -322,7 +348,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
         '<label>Email<input name="email" type="email" required autocomplete="email" value="' + f('email') + '"></label>' +
         '<label>Telefono<input name="phone" type="tel" autocomplete="tel" placeholder="facoltativo" value="' + f('phone') + '"></label>' +
         '<label>Entro quando<input name="when" placeholder="facoltativo" value="' + f('when') + '"></label>' +
-        '<label class="wide">Note<textarea name="note" rows="2" placeholder="Un’occasione, una richiesta particolare…">' + f('note') + '</textarea></label></form>';
+        '<label class="wide">Note<textarea name="note" rows="2" placeholder="Un’occasione, una richiesta particolare…">' + f('note') + '</textarea></label><button type="submit" hidden></button></form>';
     }
   };
 
@@ -387,8 +413,8 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   }
   var set = {
     model: function (v) { if (v !== st.model) setModel(v); }, group: function (v) { st.group = v; },
-    outer: function (v) { setOuter(v); st.view = 'out'; }, lining: function (v) { setLining(v); if (st.view === 'out') st.view = 'in'; },
-    pocket: function (v) { st.pocket = v; st.view = 'pocket'; }, strap: function (v) { st.strap = v; st.view = 'out'; },
+    outer: function (v) { setOuter(v); st.view = 'out'; }, lining: function (v) { st.ownLining = true; setLining(v); if (st.view === 'out') st.view = 'in'; },
+    pocket: function (v) { st.pocket = v; st.view = 'pocket'; }, strap: function (v) { st.strap = v; st.ownStrap = true; st.view = 'out'; },
     button: function (v) { st.button = v; st.ownButton = true; st.view = 'pocket'; }, tag: function (v) { st.tag = v; st.ownTag = true; st.view = 'pocket'; }
   };
   root.addEventListener('click', function (e) {
@@ -411,9 +437,7 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
     else if (a === 'peek') { st.example = !st.example; draw(); }
     else if (a === 'prev') { if (i > 0) go(all[i - 1][0]); }
     else if (a === 'next') { if (st.step === 'richiesta') send(); else go(all[i + 1][0]); }
-    else if (a === 'add') {
-      window.Cart.addById(v);
-    }
+    else if (a === 'add') window.Cart.add(v);
     else if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(st.mail.text) : Promise.reject()).then(function () { b.textContent = 'Copiato ✓'; }, function () { b.textContent = 'Non riuscito'; }); }
     else if (a === 'again') { st.sent = false; go('modello'); }
   });
@@ -433,7 +457,8 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
 // ===== CUSTOM JS CURSOR =====
 (function() {
   const cursor = document.getElementById('custom-cursor');
-  if (!cursor) return;
+  // on touch screens the cursor is hidden: no point animating it
+  if (!cursor || !matchMedia('(pointer: fine)').matches) return;
 
   let mouseX = 0, mouseY = 0;
   let cursorX = 0, cursorY = 0;
@@ -474,7 +499,6 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   if (typeof Lenis === 'undefined') return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Initialize Lenis on the window
   var lenis = new Lenis({
     lerp: 0.08,
     wheelMultiplier: 0.9,
@@ -489,21 +513,4 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
   }
   requestAnimationFrame(raf);
   
-  // Expose globally so other scripts can use it (e.g., configurator scroll)
-  window.lenis = lenis;
-
-  // Smooth scroll for all anchor links (like #collezione, #crea)
-  document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-    anchor.addEventListener('click', function(e) {
-      var targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      
-      var targetEl = document.querySelector(targetId);
-      if (targetEl) {
-        e.preventDefault();
-        // Offset by -90px to account for the fixed header
-        lenis.scrollTo(targetEl, { offset: -90 });
-      }
-    });
-  });
 })();

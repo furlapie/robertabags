@@ -1,7 +1,7 @@
 /* =====================================================
    TOKENS & RESET
    ===================================================== */
-:root{--ivory:#fffdfb;--ink:#2a2023;--muted:#6a5860;--pink:#d6246e;--pink-soft:#ffd6e8;--line:#2a20231f;--serif:'Cormorant Garamond',serif;--sans:'Jost',sans-serif;--a:#ffcadf;--b:#ffdfe2}
+:root{--ivory:#fffdfb;--ink:#2a2023;--muted:#6a5860;--pink:#d6246e;--line:#2a20231f;--serif:'Cormorant Garamond',serif;--sans:'Jost',sans-serif;--a:#ffcadf;--b:#ffdfe2}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;background:#fffdfb}
 html.tint{--b:color-mix(in srgb,var(--hov) 9%,#ffe3e9)}
@@ -14,10 +14,6 @@ section[id]{scroll-margin-top:90px}
 [hidden]{display:none!important}
 .eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
 .lead{max-width:44ch;line-height:1.7;color:#4b3f43}
-
-/* =====================================================
-   CUSTOM CURSOR (styles live in capability query at bottom)
-   ===================================================== */
 
 /* =====================================================
    BRAND
@@ -122,11 +118,10 @@ main,.footer{position:relative;z-index:2}
 .cats.picked .cat{height:148px}
 .cats.picked .cat img{width:40%;height:100%}
 .cats.picked .cat-text{left:42%;bottom:44px}
-.grid{transition:opacity .2s}
 .grid.leaving{opacity:0}
 .grid .card{animation:cardIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
 @keyframes cardIn{from{opacity:0;transform:translateY(26px)}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,240px),1fr));gap:clamp(22px,2.6vw,38px) clamp(12px,2vw,28px)}
+.grid{transition:opacity .2s;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,240px),1fr));gap:clamp(22px,2.6vw,38px) clamp(12px,2vw,28px)}
 .card{display:block}
 .card-img{position:relative;aspect-ratio:1;margin-bottom:12px;border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);transition:box-shadow .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
 .card:hover .card-img{transform:translateY(-4px);box-shadow:0 24px 40px -30px rgba(70,20,45,.6)}
@@ -154,7 +149,7 @@ main,.footer{position:relative;z-index:2}
 .details{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
 .details dt{color:var(--muted)}
 .details dd{margin:0}
-.pdp-info .btn{margin:0 8px 8px 0;text-align:center}
+.pdp-info .btn{margin:22px 8px 0 0;vertical-align:top}
 .pdp-info h1{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:12px}
 .pdp-price{font-size:1.4rem;margin-bottom:22px}
 .label{margin:30px 0 12px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -183,7 +178,7 @@ main,.footer{position:relative;z-index:2}
 .drawer-head h2{font-size:1.5rem;font-style:italic}
 .drawer-close{width:34px;height:34px;border-radius:50%;border:0;background:none;font-size:1rem;color:var(--muted);transition:background .2s,color .2s}
 .drawer-close:hover{background:rgba(255,255,255,.7);color:var(--pink)}
-.drawer-body{flex:1;overflow-y:auto;padding:2px 24px;scrollbar-width:none}
+.drawer-body{flex:1;min-height:104px;overflow-y:auto;padding:2px 24px;scrollbar-width:none}
 .drawer-body::-webkit-scrollbar{display:none}
 .empty{text-align:center;padding:38px 0 34px;font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--muted)}
 .line{display:grid;grid-template-columns:60px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -198,7 +193,6 @@ main,.footer{position:relative;z-index:2}
 .line-right{text-align:right;font-size:.95rem}
 .line-remove{background:none;border:none;font-size:.7rem;color:var(--muted);margin-top:8px;text-decoration:underline}
 .line-remove:hover{color:var(--pink)}
-.drawer-body{min-height:104px}
 .qty button:disabled{opacity:.35}
 .drawer-more{flex:none;padding:14px 0 14px 24px;border-top:1px solid var(--line)}
 .drawer-more h3{margin-bottom:10px;font-size:1.2rem}
@@ -215,7 +209,7 @@ main,.footer{position:relative;z-index:2}
 .drawer-foot .btn{width:100%}
 
 /* =====================================================
-   FOOTER + REVEAL
+   FOOTER
    ===================================================== */
 .footer{text-align:center;padding:60px 20px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:grid;gap:8px}
 .footer-brand{justify-content:center}
@@ -231,7 +225,6 @@ main,.footer{position:relative;z-index:2}
 .cfg-bag{position:absolute;inset:58px 6% 84px}
 .cfg-bag svg,.cfg-bag img{display:block;width:100%;height:100%;object-fit:contain}
 .cfg-bag img{filter:drop-shadow(0 18px 16px rgba(60,20,40,.2))}
-.cfg-bag text{font-family:var(--sans);font-weight:500;fill:#6b5724}
 .cfg-shadow{fill:rgba(60,20,40,.2);stroke-opacity:.2;filter:blur(12px)}
 .cfg-view{position:absolute;z-index:2;top:16px;left:16px;display:flex;gap:6px}
 .cfg-view button{height:34px;padding:0 13px;border-radius:11px;font-size:.88rem}
@@ -263,7 +256,7 @@ main,.footer{position:relative;z-index:2}
 .cfg-note{position:absolute;z-index:2;top:24px;right:22px;margin:0;font-size:.88rem;line-height:1.2;color:var(--muted)}
 .cfg-label small{display:block;font:400 .85rem var(--sans);color:var(--muted);margin-bottom:4px}
 .cfg-label span{font:300 .95rem var(--sans);color:var(--muted);margin-left:12px}
-.cfg-side{display:flex;flex-direction:column;min-height:0;min-width:0;padding:24px 26px 20px;border-left:1px solid var(--line)}
+.cfg-side{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;padding:24px 26px 20px;border-left:1px solid var(--line)}
 .cfg-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .cfg-top h2{font-size:1.9rem}
 .cfg-price{font:500 1.8rem var(--serif);white-space:nowrap}
@@ -278,7 +271,6 @@ main,.footer{position:relative;z-index:2}
 .cfg-tabs .done i,.cfg-tabs .on i{background:radial-gradient(circle at 38% 50%,#fff 1.4px,transparent 2px),radial-gradient(circle at 62% 50%,#fff 1.4px,transparent 2px),linear-gradient(180deg,#e85a94,#c41c60);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 3px 7px -2px rgba(190,20,90,.7)}
 .cfg-tabs .on{color:var(--ink);font-weight:400}
 .cfg-tabs .on i{transform:scale(1.35)}
-.cfg-side{position:relative}
 .cfg-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -10px -20px;padding:16px 10px 108px;scrollbar-width:thin;scrollbar-color:#d9b8c4 transparent}
 /* floats over the fabrics, so the glass has something to bend */
 .cfg-foot{position:absolute;z-index:2;left:26px;right:26px;bottom:20px;display:flex;gap:10px}
@@ -292,8 +284,7 @@ main,.footer{position:relative;z-index:2}
 .cfg-h{margin:22px 0 12px;font-size:1.3rem}
 .cfg-h:first-child{margin-top:0}
 .cfg-models{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cfg-model{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 10px 18px;border-radius:22px;border:1px solid var(--line);background:#fff}
-.cfg-model{transition:box-shadow .3s,transform .3s}
+.cfg-model{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 10px 18px;border-radius:22px;border:1px solid var(--line);background:#fff;transition:transform .3s}
 .cfg-model:hover{transform:translateY(-2px)}
 .cfg-model::after{content:"";position:absolute;inset:5px;border-radius:17px;border:2px dashed var(--pink);opacity:0;transform:scale(1.03);transition:opacity .25s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .cfg-model.on::after{opacity:1;transform:none}
@@ -363,16 +354,13 @@ main,.footer{position:relative;z-index:2}
   .cfg{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible;border-radius:26px}
   .cfg-stage{position:sticky;top:0;z-index:3;height:min(40dvh,340px);border-radius:26px 26px 0 0;border-bottom:1px solid var(--line)}
   .cfg-bag{inset:54px 6% 62px}
-  .cfg-label{left:18px;right:18px;bottom:12px;font-size:1.25rem}
+  .cfg-label{left:18px;right:108px;bottom:12px;font-size:1.25rem}
   .cfg-view{top:12px;left:12px}
   .cfg-side{border-left:0;padding:18px 16px 0}
-  .cfg-body{overflow:visible}
-  .cfg-body{margin-bottom:0;padding-bottom:26px}
+  .cfg-body{overflow:visible;margin-bottom:0;padding-bottom:26px}
   .cfg-foot{position:sticky;left:auto;right:auto;bottom:12px;z-index:3;padding-bottom:14px}
   .cfg-tabs button{font-size:.78rem}
-  .cfg-label{right:108px}
   .cfg-note{top:21px;right:14px;font-size:.8rem}
-  .cfg-stage.photo .cfg-bag{inset:0}
   .cfg-peek{right:10px;bottom:10px;width:92px;padding:5px 5px 6px;border-radius:15px;font-size:.84rem}
   .cfg-peek img{height:58px}
   .cfg-peek span{margin-top:3px}
@@ -404,8 +392,8 @@ main,.footer{position:relative;z-index:2}
 
 /* reduced motion — kill ambient animation, keep layout */
 @media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
   .bg i,.grain,.ribbon-track{animation:none}
   .grid .card{animation:none}
   .cat,.cat *,.cat::after,.cfg-tabs::after,.sw i::after,.pdp-swatches button,.pdp-swatches button::after,.card-img{transition:none}
 }
-#pdp-add,#pdp-custom{margin:22px 8px 0 0;vertical-align:top}
