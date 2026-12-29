@@ -3,6 +3,20 @@ if (!location.hash && !location.search) scrollTo({ top: 0, behavior: 'instant' }
 
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
+// a capo CRLF: alcuni programmi di posta ignorano il solo LF
+var mailTo = function (subj, text) { return 'mailto:' + window.SHOP_EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text.replace(/\r?\n/g, '\r\n')); };
+var copyText = function (text, btn) {
+  var done = function (ok) { btn.textContent = ok ? 'Copiato ✓' : 'Non riuscito'; };
+  // metodo di riserva per i browser che bloccano gli appunti
+  var fallback = function () {
+    var t = document.createElement('textarea'), ok = false;
+    t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; btn.after(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove(); btn.focus({ preventScroll: true }); done(ok);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); else fallback();
+};
+
 (function () {
   var KEY = 'robi-cart', opener;
   var eur = function (n) { return '€ ' + n; };
@@ -70,6 +84,7 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
       document.getElementById('cart-count').textContent = count;
       document.getElementById('drawer-total').textContent = eur(total);
       document.getElementById('checkout-btn').disabled = !items.length;
+      document.getElementById('drawer-sent').hidden = true;
       Cart.more(items);
       if (!items.length) { body.innerHTML = '<p class="empty">Il tuo carrello è vuoto.</p>'; return; }
       body.innerHTML = items.map(function (x) {
@@ -196,13 +211,19 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
     if (window.MODEL) initProduct();
 
     // ordine via email: il pagamento online arriverà più avanti
-    document.getElementById('checkout-btn').addEventListener('click', function () {
+    var orderText = function () {
       var items = Cart.items(), total = items.reduce(function (n, x) { return n + x.qty * x.price; }, 0);
-      var text = ['Ciao Roberta! Vorrei ordinare:', ''].concat(items.map(function (x) {
+      return ['Ciao Roberta! Vorrei ordinare:', ''].concat(items.map(function (x) {
         return '- ' + x.name + ', ' + x.variant + ' (cod. ' + x.id + ') x' + x.qty + ': ' + eur(x.price * x.qty);
       }), ['', 'Subtotale: ' + eur(total) + ' (spedizione esclusa)', '', 'Nome:', 'Indirizzo di spedizione:', 'Telefono:']).join('\n');
-      location.href = 'mailto:' + window.SHOP_EMAIL + '?subject=' + encodeURIComponent('Ordine dal sito Robi') + '&body=' + encodeURIComponent(text);
+    };
+    document.getElementById('checkout-btn').addEventListener('click', function () {
+      location.href = mailTo('Ordine dal sito Robi', orderText());
+      // senza un programma di posta il link non fa nulla: si offre l'alternativa
+      document.getElementById('drawer-copy').textContent = 'Copia l’ordine';
+      document.getElementById('drawer-sent').hidden = false;
     });
+    document.getElementById('drawer-copy').addEventListener('click', function () { copyText(orderText(), this); });
   });
 })();
 
@@ -210,7 +231,7 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
 (function () {
   var root = document.getElementById('cfg');
   if (!root || !window.PRODUCTS || !window.CONFIG) return;
-  var P = window.PRODUCTS, C = window.CONFIG, EMAIL = window.SHOP_EMAIL || '';
+  var P = window.PRODUCTS, C = window.CONFIG;
   var $ = function (id) { return document.getElementById(id); };
   var by = function (list, id) { return list.find(function (x) { return x.id === id; }); };
 
@@ -341,9 +362,9 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
         '<h3 class="cfg-h">Targhetta</h3>' + row(conf().tags, 'tag', st.tag, lining().tag).replace('Consigliato', 'Consigliata');
     },
     richiesta: function () {
-      var f = function (n) { return esc(st.form[n]); };
-      return '<div class="cfg-sumchips">' + rows().map(function (r) { return '<span><small>' + esc(r[0]) + '</small>' + esc(r[1]) + '</span>'; }).join('') + '</div>' + ready() +
-        '<h3 class="cfg-h">Oppure fattela cucire così</h3><form id="cfg-form" class="cfg-form" novalidate>' +
+      var f = function (n) { return esc(st.form[n]); }, made = ready();
+      return '<div class="cfg-sumchips">' + rows().map(function (r) { return '<span><small>' + esc(r[0]) + '</small>' + esc(r[1]) + '</span>'; }).join('') + '</div>' + made +
+        '<h3 class="cfg-h">' + (made ? 'Oppure fattela' : 'Fattela') + ' cucire così</h3><form id="cfg-form" class="cfg-form" novalidate>' +
         '<label>Nome<input name="name" required autocomplete="name" value="' + f('name') + '"></label>' +
         '<label>Email<input name="email" type="email" required autocomplete="email" value="' + f('email') + '"></label>' +
         '<label>Telefono<input name="phone" type="tel" autocomplete="tel" placeholder="facoltativo" value="' + f('phone') + '"></label>' +
@@ -365,7 +386,7 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
       return '<div class="ready' + (exact ? ' exact' : '') + '"><a href="/borse/' + m.slug + '/?v=' + v.id + '"><img src="' + v.card + '" alt="' + esc(v.name) + '" loading="lazy"></a><div><strong>' + esc(v.name) + '</strong><small>' +
         (v.liningName ? 'Fodera ' + esc(v.liningName.toLowerCase()) : esc(v.fabric)) + (exact ? ' · proprio la tua!' : '') + '</small><button class="cfg-link" data-a="add" data-v="' + v.id + '">Prendi questa · € ' + (v.price || m.price) + '</button></div></div>';
     };
-    return '<h3 class="cfg-h">Già pronte in questo tessuto</h3><div class="readies">' + same.map(card).join('') + '</div>' +
+    return (same.length ? '<h3 class="cfg-h">Già pronte in questo tessuto</h3><div class="readies">' + same.map(card).join('') + '</div>' : '') +
       (near.length ? '<h3 class="cfg-h">Pronte e simili</h3><div class="readies">' + near.map(card).join('') + '</div>' : '');
   }
 
@@ -377,10 +398,10 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
     if (hasInside()) r.push(['Bottone', by(conf().buttons, st.button).name], ['Targhetta', by(conf().tags, st.tag).name]);
     return r;
   }
-  function mailto() { return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(st.mail.subj) + '&body=' + encodeURIComponent(st.mail.text); }
+  function mailto() { return mailTo(st.mail.subj, st.mail.text); }
   function thanks() {
     return '<div class="cfg-thanks"><svg class="cfg-ok" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg><h3>Richiesta pronta</h3>' +
-      '<p>Si è aperta la tua email: premi invia e Roberta ti risponde.</p><div class="cfg-actions"><a class="btn" href="' + esc(mailto()) + '">Riapri email</a><button class="btn btn-ghost" data-a="copy">Copia riepilogo</button></div>' +
+      '<p>Si è aperta la tua email: premi invia e Roberta ti risponde.</p><p>Non si è aperta? Copia il riepilogo e scrivi a <strong>' + esc(window.SHOP_EMAIL) + '</strong></p><div class="cfg-actions"><a class="btn" href="' + esc(mailto()) + '">Riapri email</a><button class="btn btn-ghost" data-a="copy">Copia riepilogo</button></div>' +
       '<button class="cfg-link" data-a="again">Crea un’altra borsa</button></div>' + ready();
   }
   function send() {
@@ -438,7 +459,7 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
     else if (a === 'prev') { if (i > 0) go(all[i - 1][0]); }
     else if (a === 'next') { if (st.step === 'richiesta') send(); else go(all[i + 1][0]); }
     else if (a === 'add') window.Cart.add(v);
-    else if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(st.mail.text) : Promise.reject()).then(function () { b.textContent = 'Copiato ✓'; }, function () { b.textContent = 'Non riuscito'; }); }
+    else if (a === 'copy') { copyText(st.mail.text, b); }
     else if (a === 'again') { st.sent = false; go('modello'); }
   });
   root.addEventListener('input', function (e) { if (e.target.closest('#cfg-form')) st.form[e.target.name] = e.target.value; });

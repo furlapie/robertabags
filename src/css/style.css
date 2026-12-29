@@ -207,6 +207,8 @@ main,.footer{position:relative;z-index:2}
 .drawer-total strong{font-family:var(--serif);font-size:1.5rem;font-weight:500}
 .drawer-note{font-size:.75rem;color:var(--muted);margin:4px 0 14px}
 .drawer-foot .btn{width:100%}
+#drawer-sent{margin:12px 0 0;line-height:1.5}
+#drawer-copy{padding:0;border:0;background:none;color:var(--pink);text-decoration:underline}
 
 /* =====================================================
    FOOTER
